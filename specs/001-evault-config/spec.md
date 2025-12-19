@@ -24,6 +24,11 @@ Secrets integration (Azure Key Vault):
 
 Why: reduce onboarding time, prevent configuration drift and misconfiguration incidents, standardize configuration hygiene across teams, and streamline secure secret propagation into local developer configs while minimizing secret exposure risk. The design must keep secret-provider integration modular so additional providers can be added later without changing core scanning/diff logic."
 
+## Clarifications
+
+### Session 2025-12-20
+- Q: Where should secret mapping metadata be persisted? 	 A: Store in a repo-local tracked file so teams share approved mappings.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Generate config health report (Priority: P1)
@@ -89,7 +94,7 @@ A developer connects to Azure Key Vault using the default CLI auth (or optional 
 - **FR-005**: Detect placeholder/unchanged values via safe comparisons (e.g., hashes) without exposing secrets in output.
 - **FR-006**: Default to Azure CLI authentication; allow opt-in API key authentication.
 - **FR-007**: List accessible Key Vaults, search secrets with configurable fuzzy matching, and suggest mappings for missing config keys.
-- **FR-008**: Allow users to confirm and persist mappings from config keys to secret references, storing only metadata (no secret values).
+- **FR-008**: Allow users to confirm and persist mappings from config keys to secret references in a repo-local tracked file, storing only metadata (no secret values).
 - **FR-009**: Sync secret values into local configs with redaction in logs/output; never print raw secrets.
 - **FR-010**: Maintain a pluggable secret-provider interface so additional providers can be added without changing scanning/diff logic.
 - **FR-011**: Provide deterministic outputs and clear guidance/errors for read-only paths or failed writes.

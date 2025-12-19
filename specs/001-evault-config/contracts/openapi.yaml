@@ -1,0 +1,200 @@
+openapi: 3.0.0
+info:
+  title: evault CLI Contracts
+  version: 0.1.0
+paths:
+  /scan:
+    post:
+      summary: Scan repository for config health
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                root:
+                  type: string
+                includePatterns:
+                  type: array
+                  items: { type: string }
+                excludePatterns:
+                  type: array
+                  items: { type: string }
+                concurrency:
+                  type: integer
+              required: [root]
+      responses:
+        '200':
+          description: Scan report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanReport'
+  /apply:
+    post:
+      summary: Apply fixes/create real configs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan:
+                  $ref: '#/components/schemas/ApplyPlan'
+                dryRun:
+                  type: boolean
+                backup:
+                  type: boolean
+              required: [plan]
+      responses:
+        '200':
+          description: Apply result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyResult'
+  /vaults:
+    get:
+      summary: List accessible vaults
+      responses:
+        '200':
+          description: Vault list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VaultDescriptor'
+  /secrets/search:
+    post:
+      summary: Search secrets for key suggestions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vault:
+                  type: string
+                query:
+                  type: string
+                threshold:
+                  type: number
+              required: [vault, query]
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SecretSuggestion'
+  /mappings:
+    post:
+      summary: Persist secret mappings (metadata only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mappings:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/SecretMapping'
+              required: [mappings]
+      responses:
+        '200':
+          description: Stored mappings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SecretMapping'
+components:
+  schemas:
+    ScanReport:
+      type: object
+      properties:
+        pairs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConfigurationPair'
+    ConfigurationPair:
+      type: object
+      properties:
+        examplePath: { type: string }
+        realPath: { type: string, nullable: true }
+        format: { type: string, enum: [env, yaml, json] }
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+    Issue:
+      type: object
+      properties:
+        category: { type: string, enum: [missing_file, missing_keys, empty_values, unchanged_placeholder] }
+        message: { type: string }
+        keys:
+          type: array
+          items: { type: string }
+    ApplyPlan:
+      type: object
+      properties:
+        targetPath: { type: string }
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplyAction'
+    ApplyAction:
+      type: object
+      properties:
+        type: { type: string, enum: [create_file, update_file, write_value, restore_backup] }
+        key: { type: string, nullable: true }
+        fromState: { type: string, nullable: true }
+        toState: { type: string, nullable: true }
+    ApplyResult:
+      type: object
+      properties:
+        success: { type: boolean }
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplyAction'
+    VaultDescriptor:
+      type: object
+      properties:
+        name: { type: string }
+        authState: { type: string }
+        accessible: { type: boolean }
+        warnings:
+          type: array
+          items: { type: string }
+    SecretSuggestion:
+      type: object
+      properties:
+        configKey: { type: string }
+        candidates:
+          type: array
+          items:
+            type: object
+            properties:
+              secretName: { type: string }
+              vaultName: { type: string }
+              score: { type: number }
+              reason: { type: string }
+    SecretMapping:
+      type: object
+      properties:
+        configKey: { type: string }
+        provider: { type: string }
+        vaultName: { type: string }
+        secretName: { type: string }
+        matchScore: { type: number }
+        source: { type: string }

@@ -17,7 +17,7 @@ type MockProvider struct {
 }
 
 func NewMockProvider() *MockProvider {
-	return &MockProvider{matcher: matching.NewMatcher(0.7)}
+	return &MockProvider{matcher: matching.NewMatcher(0.0)}
 }
 
 func (p *MockProvider) ListVaults(ctx context.Context) ([]models.VaultDescriptor, error) {

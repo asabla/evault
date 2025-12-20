@@ -25,7 +25,6 @@ func TestSecretsCLIMockProvider(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			cmd := exec.Command(tc.args[0], tc.args[1:]...)
 			out, err := cmd.CombinedOutput()

@@ -73,9 +73,16 @@ func azureUsable(auth provider.AuthConfig, requireSubscription bool) bool {
 	if requireSubscription && auth.SubscriptionID == "" {
 		return false
 	}
-	if auth.ClientID != "" && auth.ClientSecret != "" && auth.TenantID != "" {
+
+	hasAnyCred := auth.ClientID != "" || auth.ClientSecret != "" || auth.TenantID != ""
+	hasAllCreds := auth.ClientID != "" && auth.ClientSecret != "" && auth.TenantID != ""
+	if hasAnyCred && !hasAllCreds {
+		return false
+	}
+	if hasAllCreds {
 		return true
 	}
+
 	if auth.UseCLI {
 		_, err := exec.LookPath("az")
 		return err == nil

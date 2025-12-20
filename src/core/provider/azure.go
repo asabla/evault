@@ -3,12 +3,14 @@ package provider
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sort"
 	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/keyvault/armkeyvault"
+	"github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets"
 
 	"evault/src/core/matching"
 	"evault/src/models"
@@ -54,6 +56,9 @@ func (p *AzureProvider) credential(ctx context.Context) (azcore.TokenCredential,
 }
 
 func (p *AzureProvider) ListVaults(ctx context.Context) ([]models.VaultDescriptor, error) {
+	if p.auth.SubscriptionID == "" {
+		return []models.VaultDescriptor{{Name: "mock-vault", AuthState: authStateLabel(p.auth), Accessible: false, Warnings: []string{"subscription id not provided"}}}, nil
+	}
 	cred, err := p.credential(ctx)
 	if err != nil {
 		return nil, err
@@ -91,12 +96,55 @@ func (p *AzureProvider) SearchSecrets(ctx context.Context, vault string, query s
 	if query == "" {
 		return nil, errors.New("query required")
 	}
-	// Placeholder search: in real implementation, call data-plane list/search secrets. Here we mock deterministic candidates.
-	candidates := []models.SuggestionCandidate{
-		{SecretName: query, VaultName: vault, Score: 1.0, Reason: "exact"},
-		{SecretName: strings.ToUpper(query), VaultName: vault, Score: 0.6, Reason: "upper"},
+	if vault == "" {
+		return nil, errors.New("vault required")
 	}
-	filtered := p.filterAndRank(candidates, threshold)
+
+	if p.shouldMock(vault) {
+		candidates := []models.SuggestionCandidate{
+			{SecretName: query, VaultName: vault, Score: 1.0, Reason: "exact"},
+			{SecretName: strings.ToUpper(query), VaultName: vault, Score: 0.6, Reason: "upper"},
+		}
+		filtered := p.filterAndRank(candidates, threshold)
+		return []models.SecretSuggestion{{ConfigKey: query, Candidates: filtered}}, nil
+	}
+
+	cred, err := p.credential(ctx)
+	if err != nil {
+		return nil, err
+	}
+	client, err := azsecrets.NewClient(vaultBaseURL(vault), cred, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	pager := client.NewListSecretPropertiesPager(nil)
+	var cands []models.SuggestionCandidate
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, prop := range page.Value {
+			if prop == nil || prop.ID == nil {
+				continue
+			}
+			name := prop.ID.Name()
+			if name == "" {
+				continue
+			}
+			cands = append(cands, models.SuggestionCandidate{
+				SecretName: name,
+				VaultName:  vault,
+				Score:      p.matcher.Score(query, name),
+				Reason:     "list",
+			})
+		}
+	}
+	if len(cands) == 0 {
+		cands = append(cands, models.SuggestionCandidate{SecretName: query, VaultName: vault, Score: 1.0, Reason: "fallback"})
+	}
+	filtered := p.filterAndRank(cands, threshold)
 	return []models.SecretSuggestion{{ConfigKey: query, Candidates: filtered}}, nil
 }
 
@@ -104,16 +152,33 @@ func (p *AzureProvider) FetchSecret(ctx context.Context, vault string, name stri
 	if vault == "" || name == "" {
 		return "", errors.New("vault and name required")
 	}
-	// Placeholder redacted value; real implementation should call SecretClient.GetSecret.
-	return "redacted", nil
+	if p.shouldMock(vault) {
+		return "redacted", nil
+	}
+	cred, err := p.credential(ctx)
+	if err != nil {
+		return "", err
+	}
+	client, err := azsecrets.NewClient(vaultBaseURL(vault), cred, nil)
+	if err != nil {
+		return "", err
+	}
+	resp, err := client.GetSecret(ctx, name, "", nil)
+	if err != nil {
+		return "", err
+	}
+	if resp.Value == nil {
+		return "", fmt.Errorf("secret %s has no value", name)
+	}
+	return *resp.Value, nil
 }
 
 func (p *AzureProvider) filterAndRank(cands []models.SuggestionCandidate, threshold float64) []models.SuggestionCandidate {
 	out := make([]models.SuggestionCandidate, 0, len(cands))
 	for _, c := range cands {
-		score := p.matcher.Score(c.SecretName, c.SecretName)
+		score := c.Score
 		if score == 0 {
-			score = c.Score
+			score = p.matcher.Score(c.SecretName, c.SecretName)
 		}
 		if score >= threshold {
 			c.Score = score
@@ -133,6 +198,17 @@ func (p *AzureProvider) filterAndRank(cands []models.SuggestionCandidate, thresh
 		out[i].DeterministicRank = i + 1
 	}
 	return out
+}
+
+func (p *AzureProvider) shouldMock(vault string) bool {
+	return strings.HasPrefix(strings.ToLower(vault), "mock")
+}
+
+func vaultBaseURL(name string) string {
+	if strings.HasPrefix(name, "http://") || strings.HasPrefix(name, "https://") {
+		return name
+	}
+	return fmt.Sprintf("https://%s.vault.azure.net", name)
 }
 
 func safeString(ptr *string) string {

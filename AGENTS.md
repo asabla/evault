@@ -1,29 +1,22 @@
-# evault Development Guidelines
+# evault Agent Guide (root scope)
 
-Auto-generated from all feature plans. Last updated: 2025-12-20
-
-## Active Technologies
-
-- Go 1.22 (cross-platform single binary) + Cobra (CLI), Bubble Tea (TUI wrapper), Viper or custom config loader, Azure SDK for Go (Key Vault), go-fuzzyfinder or custom matcher (001-evault-config)
-
-## Project Structure
-
-```text
-src/
-tests/
-```
-
-## Commands
-
-# Add commands for Go 1.22 (cross-platform single binary)
-
-## Code Style
-
-Go 1.22 (cross-platform single binary): Follow standard conventions
-
-## Recent Changes
-
-- 001-evault-config: Added Go 1.22 (cross-platform single binary) + Cobra (CLI), Bubble Tea (TUI wrapper), Viper or custom config loader, Azure SDK for Go (Key Vault), go-fuzzyfinder or custom matcher
-
-<!-- MANUAL ADDITIONS START -->
-<!-- MANUAL ADDITIONS END -->
+- Build: `go build -o evault ./src`; quick smoke: `scripts/quickstart.sh`.
+- Format: `gofmt -w ./src ./tests`; keep goimports-style grouping (std, third-party, internal).
+- Lint: `go vet ./...`; tidy deps with `go mod tidy` when needed.
+- Tests (all): `go test ./...`.
+- Single package test: `go test ./tests/unit -run TestName` (adjust package path as needed).
+- E2E focus: `go test ./tests/e2e -run TestName`.
+- CLI build+run: `go run ./src/cli/main.go` or built binary commands from README.
+- Target Go 1.23; prefer stdlib over extra deps.
+- Naming: Go conventions; exported identifiers need doc comments; interfaces end with -er when meaningful.
+- Types: keep interfaces small and consumer-owned; prefer concrete types internally.
+- Errors: return errors, avoid panics; wrap with `fmt.Errorf("context: %w", err)`; propagate `context.Context` for I/O/remote calls.
+- Logging/UX: Cobra commands under `src/cli`; keep user-facing errors clear and lowercased without punctuation; avoid noisy logs in libraries.
+- Concurrency: guard shared state; prefer channels over shared locks; be mindful of goroutine leaks.
+- Testing: table-driven tests where practical; seed fixtures under `tests/fixtures`.
+- Config/state: loaders live in `src/core` and `src/models`; keep config defaults centralized.
+- No Cursor/Copilot rules present; this file is authoritative for agents.
+- Keep changes minimal and in scope; do not add copyright headers.
+- Update documentation near code when behavior changes.
+- Follow Go fmt ordering; avoid unused code and one-letter names beyond loops.
+- Scope: applies to entire repository unless overridden by nested AGENTS.

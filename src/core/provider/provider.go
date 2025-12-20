@@ -1,26 +1,13 @@
 package provider
 
+import (
+	"context"
+
+	"evault/src/models"
+)
+
 type SecretProvider interface {
-	ListVaults() ([]VaultDescriptor, error)
-	SearchSecrets(vault string, query string, threshold float64) ([]SecretSuggestion, error)
-	FetchSecret(vault string, name string) (string, error)
-}
-
-type VaultDescriptor struct {
-	Name       string
-	AuthState  string
-	Accessible bool
-	Warnings   []string
-}
-
-type SecretSuggestion struct {
-	ConfigKey  string
-	Candidates []SecretCandidate
-}
-
-type SecretCandidate struct {
-	SecretName string
-	VaultName  string
-	Score      float64
-	Reason     string
+	ListVaults(ctx context.Context) ([]models.VaultDescriptor, error)
+	SearchSecrets(ctx context.Context, vault string, query string, threshold float64) ([]models.SecretSuggestion, error)
+	FetchSecret(ctx context.Context, vault string, name string) (string, error)
 }

@@ -22,6 +22,33 @@ func TestParserNormalizationEnv(t *testing.T) {
 	}
 }
 
+func TestParserNormalizationYAML(t *testing.T) {
+	ldr := parser.NewLoader()
+	pair := models.ConfigurationPair{Format: "yaml"}
+	example := []byte("server:\n  host: changeme\n  port: 8080\nfeatures:\n  - name: a\n    enabled: true\n")
+	real := []byte("server:\n  port: 8080\nfeatures:\n  - name: a\n    enabled: true\n")
+	loaded, err := ldr.Load(pair, example, real)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loaded.Keys) < 3 {
+		t.Fatalf("expected at least 3 keys, got %d", len(loaded.Keys))
+	}
+	var hostEntry *models.KeyEntry
+	for i := range loaded.Keys {
+		if loaded.Keys[i].Key == "server.host" {
+			hostEntry = &loaded.Keys[i]
+			break
+		}
+	}
+	if hostEntry == nil {
+		t.Fatalf("expected server.host entry present")
+	}
+	if hostEntry.Presence != "example-only" {
+		t.Fatalf("expected missing key to be example-only, got %s", hostEntry.Presence)
+	}
+}
+
 func TestDiffClassificationFlagsEmptyAndMissing(t *testing.T) {
 	pairs := []models.ConfigurationPair{{
 		Format: "env",

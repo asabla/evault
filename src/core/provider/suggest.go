@@ -1,10 +1,14 @@
 package provider
 
-import "sort"
+import (
+	"sort"
+
+	"evault/src/models"
+)
 
 // Suggest sorts candidates deterministically by score then name.
-func Suggest(cands []SecretCandidate, threshold float64) []SecretCandidate {
-	filtered := make([]SecretCandidate, 0, len(cands))
+func Suggest(cands []models.SuggestionCandidate, threshold float64) []models.SuggestionCandidate {
+	filtered := make([]models.SuggestionCandidate, 0, len(cands))
 	for _, c := range cands {
 		if c.Score >= threshold {
 			filtered = append(filtered, c)
@@ -19,5 +23,8 @@ func Suggest(cands []SecretCandidate, threshold float64) []SecretCandidate {
 		}
 		return filtered[i].Score > filtered[j].Score
 	})
+	for i := range filtered {
+		filtered[i].DeterministicRank = i + 1
+	}
 	return filtered
 }

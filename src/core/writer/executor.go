@@ -2,7 +2,9 @@ package writer
 
 import (
 	"errors"
+	"io/fs"
 	"os"
+	"path/filepath"
 
 	"evault/src/models"
 )
@@ -29,12 +31,28 @@ func Execute(req PlanRequest) error {
 			if err := PromptConfirmation("create file", req.Safety.Confirm); err != nil {
 				return err
 			}
+			if err := ensureParent(action.TargetPath); err != nil {
+				return err
+			}
+			if action.BackupPath != "" {
+				if _, err := BackupFile(action.TargetPath, filepath.Dir(action.BackupPath)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+					return err
+				}
+			}
 			if err := os.WriteFile(action.TargetPath, []byte(""), 0o644); err != nil {
 				return err
 			}
 		case "write_value":
 			if err := PromptConfirmation("write value", req.Safety.Confirm); err != nil {
 				return err
+			}
+			if err := ensureParent(action.TargetPath); err != nil {
+				return err
+			}
+			if action.BackupPath != "" {
+				if _, err := BackupFile(action.TargetPath, filepath.Dir(action.BackupPath)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+					return err
+				}
 			}
 			if err := os.WriteFile(action.TargetPath, []byte(action.ToState), 0o644); err != nil {
 				return err
@@ -44,4 +62,12 @@ func Execute(req PlanRequest) error {
 		}
 	}
 	return nil
+}
+
+func ensureParent(path string) error {
+	dir := filepath.Dir(path)
+	if dir == "" || dir == "." {
+		return nil
+	}
+	return os.MkdirAll(dir, 0o755)
 }

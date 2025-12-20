@@ -20,3 +20,10 @@
 - Update documentation near code when behavior changes.
 - Follow Go fmt ordering; avoid unused code and one-letter names beyond loops.
 - Scope: applies to entire repository unless overridden by nested AGENTS.
+
+## Active Technologies
+- Go 1.24 + Cobra (CLI), existing Azure SDK dependencies, HashiCorp Vault Go API client (for Vault integration) (002-vault-provider-selection)
+- Repo-local mapping metadata store (no secret values); local filesystem for config files and backups (002-vault-provider-selection)
+
+## Recent Changes
+- 002-vault-provider-selection: Added Go 1.24 + Cobra (CLI), existing Azure SDK dependencies, HashiCorp Vault Go API client (for Vault integration)

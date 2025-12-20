@@ -137,7 +137,7 @@ func SelectSecretProvider(ctx context.Context, mode string, auth provider.AuthCo
 	}
 
 	if mode == providerAuto && len(available) == 0 {
-		return nil, "", "", errors.New("no secret providers available configure azure or vault or use --provider mock")
+		return nil, "", "", errors.New("no secret providers available configure azure or vault or select mock")
 	}
 
 	selectedID, err := selectProviderID(mode, available, cfg)

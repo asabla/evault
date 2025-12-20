@@ -57,8 +57,9 @@ func (p *AzureProvider) credential(ctx context.Context) (azcore.TokenCredential,
 
 func (p *AzureProvider) ListVaults(ctx context.Context) ([]models.VaultDescriptor, error) {
 	if p.auth.SubscriptionID == "" {
-		return []models.VaultDescriptor{{Name: "mock-vault", AuthState: authStateLabel(p.auth), Accessible: false, Warnings: []string{"subscription id not provided"}}}, nil
+		return nil, fmt.Errorf("subscription id required for listing vaults")
 	}
+
 	cred, err := p.credential(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list vaults: credential: %w", err)
@@ -88,9 +89,6 @@ func (p *AzureProvider) ListVaults(ctx context.Context) ([]models.VaultDescripto
 			out = append(out, desc)
 		}
 	}
-	if len(out) == 0 {
-		out = append(out, models.VaultDescriptor{Name: "mock-vault", AuthState: authStateLabel(p.auth), Accessible: false, Warnings: []string{"no vaults listed"}})
-	}
 	return out, nil
 }
 
@@ -100,15 +98,6 @@ func (p *AzureProvider) SearchSecrets(ctx context.Context, vault string, query s
 	}
 	if vault == "" {
 		return nil, errors.New("vault required")
-	}
-
-	if p.shouldMock(vault) {
-		candidates := []models.SuggestionCandidate{
-			{SecretName: query, VaultName: vault, Score: 1.0, Reason: "exact"},
-			{SecretName: strings.ToUpper(query), VaultName: vault, Score: 0.6, Reason: "upper"},
-		}
-		filtered := p.filterAndRank(candidates, threshold)
-		return []models.SecretSuggestion{{ConfigKey: query, Candidates: filtered}}, nil
 	}
 
 	cred, err := p.credential(ctx)
@@ -155,9 +144,6 @@ func (p *AzureProvider) FetchSecret(ctx context.Context, vault string, name stri
 	if vault == "" || name == "" {
 		return "", errors.New("vault and name required")
 	}
-	if p.shouldMock(vault) {
-		return "redacted", nil
-	}
 	cred, err := p.credential(ctx)
 	if err != nil {
 		return "", fmt.Errorf("fetch secret: credential: %w", err)
@@ -202,10 +188,6 @@ func (p *AzureProvider) filterAndRank(cands []models.SuggestionCandidate, thresh
 		out[i].DeterministicRank = i + 1
 	}
 	return out
-}
-
-func (p *AzureProvider) shouldMock(vault string) bool {
-	return strings.HasPrefix(strings.ToLower(vault), "mock")
 }
 
 func vaultBaseURL(name string) string {

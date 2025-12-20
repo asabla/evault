@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-evault-config`  
 **Created**: 2025-12-20  
-**Status**: Draft  
+**Status**: Final  
 **Input**: User description: "Build “evault”: a CLI-first terminal tool with an optional interactive TUI that keeps repository configuration correct and up to date using adjacent example config files as the source of truth.
 
 Core behavior:

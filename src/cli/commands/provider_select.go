@@ -55,6 +55,9 @@ func selectProviderID(mode string, available []string, cfg ProviderSelectionConf
 	if cfg.ForceInteractive != nil {
 		interactive = *cfg.ForceInteractive
 	}
+	if os.Getenv("EVAULT_TEST_FORCE_INTERACTIVE") == "1" {
+		interactive = true
+	}
 	if !interactive {
 		return "", errors.New("multiple providers available; re-run with --provider to choose")
 	}

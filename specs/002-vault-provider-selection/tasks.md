@@ -57,8 +57,8 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 - [x] T014 [P] [US1] Unit test auto-selection: single provider -> no prompt in `tests/unit/provider_select_auto_test.go`
 - [x] T015 [P] [US1] Unit test auto-selection: multiple providers -> prompt required in `tests/unit/provider_select_auto_test.go`
 - [x] T016 [P] [US1] Unit test non-interactive auto-selection fails clearly in `tests/unit/provider_select_auto_test.go`
-- [ ] T017 [P] [US1] Integration test auto-selection uses Vault when selected in `tests/integration/provider_select_integration_test.go`
-- [ ] T018 [P] [US1] E2E test auto-selection prompts when multiple providers are usable in `tests/e2e/provider_auto_prompt_cli_test.go`
+- [x] T017 [P] [US1] Integration test auto-selection uses Vault when selected in `tests/integration/provider_select_integration_test.go`
+- [x] T018 [P] [US1] E2E test auto-selection prompts when multiple providers are usable in `tests/e2e/provider_auto_prompt_cli_test.go`
 
 ### Implementation for User Story 1
 
@@ -83,7 +83,7 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 - [x] T024 [P] [US2] Unit test explicit provider selection bypasses prompting in `tests/unit/provider_select_explicit_test.go`
 - [x] T025 [P] [US2] Unit test explicit provider unknown -> error in `tests/unit/provider_select_explicit_test.go`
 - [x] T026 [P] [US2] Integration test explicit Vault selection drives ListVaults via fake server in `tests/integration/vault_provider_integration_test.go`
-- [ ] T027 [P] [US2] E2E test `--provider mock` still works unchanged in `tests/e2e/secrets_mock_cli_test.go`
+- [x] T027 [P] [US2] E2E test `--provider mock` still works unchanged in `tests/e2e/secrets_mock_cli_test.go`
 
 ### Implementation for User Story 2
 
@@ -124,12 +124,13 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 
 **Purpose**: Safety, determinism, docs alignment, and broad test coverage
 
-- [ ] T040 [P] Ensure all provider-related user-facing errors are lowercased/no punctuation in `src/cli/commands/provider_select.go`
-- [ ] T041 [P] Ensure Vault provider never prints secrets even on errors in `src/core/provider/vault.go`
-- [ ] T042 Add deterministic ordering for Vault mount listings and secret candidates in `src/core/provider/vault.go`
-- [ ] T043 [P] Update docs for provider selection and Vault prerequisites in `README.md`
-- [ ] T044 Run formatting on code changes via `gofmt` for `src/` and `tests/`
-- [ ] T045 Run full test suite via `go test ./...` to validate changes
+- [x] T040 [P] Ensure all provider-related user-facing errors are lowercased/no punctuation in `src/cli/commands/provider_select.go`
+- [x] T041 [P] Ensure Vault provider never prints secrets even on errors in `src/core/provider/vault.go`
+- [x] T042 Add deterministic ordering for Vault mount listings and secret candidates in `src/core/provider/vault.go`
+- [x] T043 [P] Update docs for provider selection and Vault prerequisites in `README.md`
+- [x] T044 Run formatting on code changes via `gofmt` for `src/` and `tests/`
+- [x] T045 Run full test suite via `go test ./...`
+ to validate changes
 
 ---
 

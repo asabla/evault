@@ -70,7 +70,7 @@ func TestAutoSelectionNonInteractiveRequiresExplicitProviderWhenMultipleAvailabl
 	if err == nil {
 		t.Fatalf("expected error")
 	}
-	if !strings.Contains(err.Error(), "multiple providers") {
+	if !strings.Contains(err.Error(), "multiple secret providers") {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !strings.Contains(err.Error(), "--provider") {

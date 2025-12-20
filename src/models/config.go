@@ -72,6 +72,7 @@ type ApplyPlan struct {
 type ApplyAction struct {
 	Type                 string
 	Key                  string
+	TargetPath           string
 	FromState            string
 	ToState              string
 	HashedComparison     string

@@ -21,5 +21,5 @@ func BuildPlan(pairs []models.ConfigurationPair) models.ApplyPlan {
 			}
 		}
 	}
-	return models.ApplyPlan{Actions: actions}
+	return models.ApplyPlan{Actions: actions, DryRun: true}
 }

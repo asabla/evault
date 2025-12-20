@@ -10,29 +10,37 @@ import (
 // PlanRequest wraps ApplyPlan with options.
 type PlanRequest struct {
 	Plan   models.ApplyPlan
-	DryRun bool
+	Safety SafetyOptions
 }
 
 func Execute(req PlanRequest) error {
-	if req.DryRun {
+	if err := ValidateSafety(req.Safety); err != nil {
+		return err
+	}
+	if req.Plan.DryRun || req.Safety.DryRun {
 		return nil
 	}
 	for _, action := range req.Plan.Actions {
+		if err := EnsureWritable(action.TargetPath); err != nil {
+			return err
+		}
 		switch action.Type {
 		case "create_file":
-			if action.TargetPath == "" {
-				return errors.New("missing target path")
+			if err := PromptConfirmation("create file", req.Safety.Confirm); err != nil {
+				return err
 			}
 			if err := os.WriteFile(action.TargetPath, []byte(""), 0o644); err != nil {
 				return err
 			}
 		case "write_value":
-			if action.TargetPath == "" {
-				return errors.New("missing target path")
+			if err := PromptConfirmation("write value", req.Safety.Confirm); err != nil {
+				return err
 			}
 			if err := os.WriteFile(action.TargetPath, []byte(action.ToState), 0o644); err != nil {
 				return err
 			}
+		default:
+			return errors.New("unsupported action")
 		}
 	}
 	return nil

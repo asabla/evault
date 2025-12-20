@@ -11,6 +11,7 @@ import (
 func init() {
 	rootCmd.AddCommand(applyCmd)
 	applyCmd.Flags().Bool("dry-run", true, "Dry run apply")
+	applyCmd.Flags().Bool("confirm", false, "Confirm writes")
 }
 
 var applyCmd = &cobra.Command{
@@ -18,9 +19,16 @@ var applyCmd = &cobra.Command{
 	Short: "Apply plan to create/update configs",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		dry, _ := cmd.Flags().GetBool("dry-run")
+		confirm, _ := cmd.Flags().GetBool("confirm")
 		plan := writer.BuildPlan(nil)
-		pr := writer.PlanRequest{DryRun: dry, Plan: plan}
-		if err := writer.Execute(pr); err != nil {
+		req := writer.PlanRequest{
+			Plan: plan,
+			Safety: writer.SafetyOptions{
+				DryRun:  dry,
+				Confirm: confirm,
+			},
+		}
+		if err := writer.Execute(req); err != nil {
 			return err
 		}
 		fmt.Println("apply completed")

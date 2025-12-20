@@ -52,8 +52,15 @@ set -o pipefail
 SCRIPT_DIR="$(CDPATH="" cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/common.sh"
 
-# Get all paths and variables from common functions
-eval $(get_feature_paths)
+# Get all paths and variables from common functions without eval to avoid injection risks
+while IFS='=' read -r __fp_key __fp_value; do
+    [ -z "${__fp_key}" ] && continue
+    if [[ "${__fp_value}" == \'*\' ]]; then
+        __fp_value="${__fp_value:1:-1}"
+    fi
+    printf -v "${__fp_key}" '%s' "${__fp_value}"
+done < <(get_feature_paths)
+unset __fp_key __fp_value
 
 NEW_PLAN="$IMPL_PLAN"  # Alias for compatibility with existing code
 AGENT_TYPE="${1:-}"

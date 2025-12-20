@@ -19,10 +19,10 @@ echo "==> Vaults"
 ./$BIN vaults
 
 echo "==> Map"
-./$BIN map --vault mock-vault --query API_KEY --threshold 0.5 --output-json >/tmp/evault-map.json
+./$BIN map --vault example-vault --query API_KEY --threshold 0.5 --output-json >/tmp/evault-map.json
 cat /tmp/evault-map.json | head -n 5
 
 echo "==> Sync"
-./$BIN sync --vault mock-vault --secret API_KEY --output-json
+./$BIN sync --vault example-vault --secret API_KEY --output-json
 
 echo "Done"

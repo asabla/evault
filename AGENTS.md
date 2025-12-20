@@ -7,7 +7,7 @@
 - Single package test: `go test ./tests/unit -run TestName` (adjust package path as needed).
 - E2E focus: `go test ./tests/e2e -run TestName`.
 - CLI build+run: `go run ./src/cli/main.go` or built binary commands from README.
-- Target Go 1.23; prefer stdlib over extra deps.
+- Target Go 1.24; prefer stdlib over extra deps.
 - Naming: Go conventions; exported identifiers need doc comments; interfaces end with -er when meaningful.
 - Types: keep interfaces small and consumer-owned; prefer concrete types internally.
 - Errors: return errors, avoid panics; wrap with `fmt.Errorf("context: %w", err)`; propagate `context.Context` for I/O/remote calls.

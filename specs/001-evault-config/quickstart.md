@@ -1,7 +1,7 @@
 # Quickstart
 
 ## Prereqs
-- Go 1.23+
+- Go 1.24+
 - Azure CLI logged in (default auth), or API key available for fallback
 
 ## Install

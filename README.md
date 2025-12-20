@@ -1,6 +1,6 @@
 # evault
 
-Cross-platform Go 1.23 CLI/TUI for scanning config files, planning/applying safe changes, and mapping secrets to cloud vaults.
+Cross-platform Go 1.24 CLI/TUI for scanning config files, planning/applying safe changes, and mapping secrets to cloud vaults.
 
 ## What it does
 - Scans project roots to find drift and unsafe config patterns.
@@ -8,7 +8,7 @@ Cross-platform Go 1.23 CLI/TUI for scanning config files, planning/applying safe
 - Lists, maps, and syncs secrets with supported vault backends (e.g., Azure Key Vault).
 
 ## Install / Build
-- Prereq: Go 1.23.
+- Prereq: Go 1.24.
 - Build binary: `make build` (outputs `bin/evault`).
 - Quick smoke run: `make smoke` (builds, scans, applies, maps, syncs against examples without requiring Azure).
 - Run without installing: `go run ./src/cli/main.go <command> [flags]`.

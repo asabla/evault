@@ -1,6 +1,7 @@
 package scanner
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -13,26 +14,42 @@ func NewPairer() *Pairer {
 	return &Pairer{}
 }
 
-// Pair pairs example and real files based on naming conventions within same directory.
-func (p *Pairer) Pair(paths []string) []models.ConfigurationPair {
+// Pair pairs example and real files based on naming conventions within the same directory.
+func (p *Pairer) Pair(examplePaths []string) []models.ConfigurationPair {
 	pairs := []models.ConfigurationPair{}
-	index := make(map[string]string)
-	for _, path := range paths {
-		base := filepath.Base(path)
-		if strings.Contains(base, ".example") || strings.HasSuffix(base, ".example") || strings.HasSuffix(base, ".example.env") {
-			key := strings.TrimSuffix(path, ".example")
-			index[key] = path
+	seen := make(map[string]struct{})
+	for _, example := range examplePaths {
+		if _, err := os.Stat(example); err != nil {
+			continue
 		}
-	}
-	for realCandidate, example := range index {
-		format := detectFormat(realCandidate)
-		pairs = append(pairs, models.ConfigurationPair{
-			ExamplePath: example,
-			RealPath:    realCandidate,
-			Format:      format,
-		})
+		real := realPathFromExample(example)
+		format := detectFormat(real)
+		if format == "unknown" {
+			continue
+		}
+		if _, ok := seen[example]; ok {
+			continue
+		}
+		pair := models.ConfigurationPair{ExamplePath: example, RealPath: real, Format: format}
+		seen[example] = struct{}{}
+		pairs = append(pairs, pair)
 	}
 	return pairs
+}
+
+func realPathFromExample(example string) string {
+	base := filepath.Base(example)
+	dir := filepath.Dir(example)
+	switch {
+	case strings.HasSuffix(base, ".example.env"):
+		return filepath.Join(dir, strings.TrimSuffix(base, ".example.env")+".env")
+	case strings.HasSuffix(base, ".env.example"):
+		return filepath.Join(dir, strings.TrimSuffix(base, ".env.example")+".env")
+	case strings.HasSuffix(base, ".example"):
+		return filepath.Join(dir, strings.TrimSuffix(base, ".example"))
+	default:
+		return example
+	}
 }
 
 func detectFormat(path string) string {

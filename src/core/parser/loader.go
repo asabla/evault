@@ -24,6 +24,8 @@ func (l *Loader) Load(pair models.ConfigurationPair, exampleData, realData []byt
 		return l.loadEnv(pair, exampleData, realData)
 	case "json":
 		return l.loadJSON(pair, exampleData, realData)
+	case "yaml":
+		return pair, errors.New("yaml not implemented")
 	default:
 		return pair, errors.New("unsupported format")
 	}
@@ -37,14 +39,7 @@ func (l *Loader) loadEnv(pair models.ConfigurationPair, exampleData, realData []
 		exVal, exOK := example[k]
 		reVal, reOK := real[k]
 		entry := models.KeyEntry{Key: k}
-		switch {
-		case exOK && !reOK:
-			entry.Presence = "example-only"
-		case !exOK && reOK:
-			entry.Presence = "real-only"
-		default:
-			entry.Presence = "both"
-		}
+		setPresence(&entry, exOK, reOK)
 		entry.ExampleValueState = valueState(exVal)
 		entry.RealValueState = valueState(reVal)
 		pair.Keys = append(pair.Keys, entry)
@@ -61,20 +56,24 @@ func (l *Loader) loadJSON(pair models.ConfigurationPair, exampleData, realData [
 		exVal, exOK := example[k]
 		reVal, reOK := real[k]
 		entry := models.KeyEntry{Key: k}
-		switch {
-		case exOK && !reOK:
-			entry.Presence = "example-only"
-		case !exOK && reOK:
-			entry.Presence = "real-only"
-		default:
-			entry.Presence = "both"
-		}
+		setPresence(&entry, exOK, reOK)
 		entry.ExampleValueState = valueState(exVal)
 		entry.RealValueState = valueState(reVal)
 		pair.Keys = append(pair.Keys, entry)
 	}
 	sort.Slice(pair.Keys, func(i, j int) bool { return pair.Keys[i].Key < pair.Keys[j].Key })
 	return pair, nil
+}
+
+func setPresence(entry *models.KeyEntry, exOK, reOK bool) {
+	switch {
+	case exOK && !reOK:
+		entry.Presence = "example-only"
+	case !exOK && reOK:
+		entry.Presence = "real-only"
+	default:
+		entry.Presence = "both"
+	}
 }
 
 func parseEnv(data []byte) map[string]string {
@@ -116,10 +115,11 @@ func toString(v interface{}) string {
 }
 
 func valueState(val string) string {
+	trimmed := strings.TrimSpace(val)
 	switch {
-	case val == "":
+	case trimmed == "":
 		return "empty"
-	case strings.EqualFold(val, "changeme"):
+	case strings.EqualFold(trimmed, "changeme"):
 		return "placeholder"
 	default:
 		return "value"

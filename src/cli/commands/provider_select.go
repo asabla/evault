@@ -64,7 +64,7 @@ func selectProviderID(mode string, available []string, cfg ProviderSelectionConf
 		interactive = true
 	}
 	if !interactive {
-		return "", errors.New("multiple providers available re-run with --provider to choose")
+		return "", errors.New("multiple secret providers available: re-run with --provider to choose")
 	}
 
 	fmt.Fprintln(stdout, "Multiple secret providers are available:")
@@ -76,7 +76,7 @@ func selectProviderID(mode string, available []string, cfg ProviderSelectionConf
 	reader := bufio.NewReader(stdin)
 	line, err := reader.ReadString('\n')
 	if err != nil && !errors.Is(err, io.EOF) {
-		return "", fmt.Errorf("read selection %w", err)
+		return "", fmt.Errorf("read provider selection: %w", err)
 	}
 	line = strings.TrimSpace(line)
 	if line == "" {
@@ -132,12 +132,12 @@ func SelectSecretProvider(ctx context.Context, mode string, auth provider.AuthCo
 			if reason == "" {
 				reason = "not available"
 			}
-			return nil, "", "", fmt.Errorf("selected provider %s is unavailable %s", mode, reason)
+			return nil, "", "", fmt.Errorf("selected provider %s is unavailable: %s", mode, reason)
 		}
 	}
 
 	if mode == providerAuto && len(available) == 0 {
-		return nil, "", "", errors.New("no secret providers available configure azure or vault or select mock")
+		return nil, "", "", errors.New("no secret providers available: configure azure or vault, or select mock")
 	}
 
 	selectedID, err := selectProviderID(mode, available, cfg)

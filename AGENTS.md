@@ -1,6 +1,6 @@
 # evault Agent Guide (root scope)
 
-- Build: `go build -o evault ./src`; quick smoke: `scripts/quickstart.sh`.
+- Build: `make build`; quick smoke: `make smoke`.
 - Format: `gofmt -w ./src ./tests`; keep goimports-style grouping (std, third-party, internal).
 - Lint: `go vet ./...`; tidy deps with `go mod tidy` when needed.
 - Tests (all): `go test ./...`.

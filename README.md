@@ -9,19 +9,20 @@ Cross-platform Go 1.23 CLI/TUI for scanning config files, planning/applying safe
 
 ## Install / Build
 - Prereq: Go 1.23.
-- Build binary: `go build -o evault ./src`.
-- Quick smoke run: `scripts/quickstart.sh` (builds, scans, applies, maps, syncs against examples).
+- Build binary: `make build` (outputs `bin/evault`).
+- Quick smoke run: `make smoke` (builds, scans, applies, maps, syncs against examples without requiring Azure).
 - Run without installing: `go run ./src/cli/main.go <command> [flags]`.
+- Script wrapper (optional): `scripts/quickstart.sh` (runs `make smoke`).
 
 ## Usage
-- Scan: `./evault scan --root . --output json`.
-- Apply (dry-run default): `./evault apply --root . --dry-run --output-json` (drop `--dry-run` to write changes).
-- Secrets: `./evault vaults`; `./evault map --vault mock-vault --query API_KEY --threshold 0.5 --output-json`; `./evault sync --vault mock-vault --secret API_KEY --output-json`.
+- Scan: `./bin/evault scan --root . --output json`.
+- Apply (dry-run default): `./bin/evault apply --root . --dry-run --output-json` (drop `--dry-run` to write changes).
+- Secrets (defaults to `--provider auto`): `./bin/evault vaults`; `./bin/evault map --vault myvault --query API_KEY --threshold 0.5 --output-json`; `./bin/evault sync --vault myvault --secret API_KEY --output-json`.
 
 ## Development
-- Format: `gofmt -w ./src ./tests` (keep std/third-party/internal imports grouped).
-- Lint: `go vet ./...` (or `scripts/lint.sh`).
-- Test all: `go test ./...`.
+- Format: `make fmt`.
+- Lint: `make lint`.
+- Test all: `make test`.
 - Single test/package: `go test ./tests/unit -run TestName` (adjust path/name as needed).
 - E2E focus: `go test ./tests/e2e -run TestName`.
 - Tidy deps when adding imports: `go mod tidy`.

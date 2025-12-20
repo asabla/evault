@@ -106,15 +106,15 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 
 ### Tests for User Story 3
 
-- [ ] T034 [P] [US3] Unit test provider discovery output ordering and fields in `tests/unit/providers_command_test.go`
-- [ ] T035 [P] [US3] Integration test discovery marks Vault unavailable when `VAULT_ADDR` missing in `tests/integration/providers_discovery_integration_test.go`
-- [ ] T036 [P] [US3] E2E test `providers` command produces non-empty output in `tests/e2e/providers_cli_test.go`
+- [x] T034 [P] [US3] Unit test provider discovery output ordering and fields in `tests/unit/providers_command_test.go`
+- [x] T035 [P] [US3] Integration test discovery marks Vault unavailable when `VAULT_ADDR` missing in `tests/integration/providers_discovery_integration_test.go`
+- [x] T036 [P] [US3] E2E test `providers` command produces non-empty output in `tests/e2e/providers_cli_test.go`
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Implement `providers` Cobra command in `src/cli/commands/providers.go`
-- [ ] T038 [US3] Implement provider discovery function returning descriptors in `src/core/provider/registry.go`
-- [ ] T039 [US3] Add JSON output format for provider discovery in `src/cli/commands/providers.go`
+- [x] T037 [US3] Implement `providers` Cobra command in `src/cli/commands/providers.go`
+- [x] T038 [US3] Implement provider discovery function returning descriptors in `src/core/provider/registry.go`
+- [x] T039 [US3] Add JSON output format for provider discovery in `src/cli/commands/providers.go`
 
 **Checkpoint**: Users can inspect provider detection results without running any provider-dependent operation.
 

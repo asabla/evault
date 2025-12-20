@@ -38,15 +38,15 @@ description: "Task list for evault config hygiene tool"
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 
-- [ ] T006 [P] Define shared models (ConfigurationPair, KeyEntry, Issue, ApplyPlan, SecretMapping, VaultDescriptor) in `src/models/config.go`
-- [ ] T007 [P] Implement repo-local state store scaffolding for mappings/metadata in `src/core/state/store.go`
-- [ ] T008 [P] Define provider interfaces (list vaults, search secrets, fetch value with redaction guards) in `src/core/provider/provider.go`
-- [ ] T009 [P] Add matching engine skeleton with deterministic fuzzy matcher hooks in `src/core/matching/matcher.go`
-- [ ] T010 Implement repository walker skeleton with example pattern detection in `src/core/scanner/walk.go`
-- [ ] T011 [P] Implement parsing/normalization pipeline for env/yaml/json with deterministic ordering in `src/core/parser/normalizer.go`
-- [ ] T012 [P] Implement diff/classification framework with category enums and hash comparison helpers in `src/core/diff/classifier.go`
-- [ ] T013 Add writer safety utilities (dry-run flag plumbing, backup path helpers, confirmation hooks) in `src/core/writer/safety.go`
-- [ ] T014 Seed reusable fixtures (example/real pairs, vault mocks) in `tests/fixtures/`
+- [X] T006 [P] Define shared models (ConfigurationPair, KeyEntry, Issue, ApplyPlan, SecretMapping, VaultDescriptor) in `src/models/config.go`
+- [X] T007 [P] Implement repo-local state store scaffolding for mappings/metadata in `src/core/state/store.go`
+- [X] T008 [P] Define provider interfaces (list vaults, search secrets, fetch value with redaction guards) in `src/core/provider/provider.go`
+- [X] T009 [P] Add matching engine skeleton with deterministic fuzzy matcher hooks in `src/core/matching/matcher.go`
+- [X] T010 Implement repository walker skeleton with example pattern detection in `src/core/scanner/walk.go`
+- [X] T011 [P] Implement parsing/normalization pipeline for env/yaml/json with deterministic ordering in `src/core/parser/normalizer.go`
+- [X] T012 [P] Implement diff/classification framework with category enums and hash comparison helpers in `src/core/diff/classifier.go`
+- [X] T013 Add writer safety utilities (dry-run flag plumbing, backup path helpers, confirmation hooks) in `src/core/writer/safety.go`
+- [X] T014 Seed reusable fixtures (example/real pairs, vault mocks) in `tests/fixtures/`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 

@@ -109,17 +109,17 @@ description: "Task list for evault config hygiene tool"
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] Unit tests for provider interface mocks and matching thresholds in `tests/unit/provider_matching_test.go`
-- [ ] T033 [P] [US3] Integration test for mapping persistence and state store serialization in `tests/integration/mapping_store_test.go`
-- [ ] T034 [P] [US3] E2E test for `evault map` and `evault sync` redaction behavior in `tests/e2e/secret_sync_cli_test.go`
+- [X] T032 [P] [US3] Unit tests for provider interface mocks and matching thresholds in `tests/unit/provider_matching_test.go`
+- [X] T033 [P] [US3] Integration test for mapping persistence and state store serialization in `tests/integration/mapping_store_test.go`
+- [X] T034 [P] [US3] E2E test for `evault map` and `evault sync` redaction behavior in `tests/e2e/secret_sync_cli_test.go`
 
 ### Implementation for User Story 3
 
-- [ ] T035 [P] [US3] Implement Azure provider (CLI auth default, API key fallback) in `src/core/provider/azure.go`
-- [ ] T036 [P] [US3] Implement secret search and fuzzy suggestion pipeline using matcher in `src/core/provider/suggest.go`
-- [ ] T037 [P] [US3] Extend state store to persist secret mappings metadata in `src/core/state/store.go`
-- [ ] T038 [US3] Implement Cobra commands `vaults`, `map`, and `sync` with redaction defaults in `src/cli/commands/vaults_map_sync.go`
-- [ ] T039 [P] [US3] Integrate secrets flows into TUI (list/search/map/sync) reusing commands in `src/cli/tui/secrets.go`
+- [X] T035 [P] [US3] Implement Azure provider (CLI auth default, API key fallback) in `src/core/provider/azure.go`
+- [X] T036 [P] [US3] Implement secret search and fuzzy suggestion pipeline using matcher in `src/core/provider/suggest.go`
+- [X] T037 [P] [US3] Extend state store to persist secret mappings metadata in `src/core/state/store.go`
+- [X] T038 [US3] Implement Cobra commands `vaults`, `map`, and `sync` with redaction defaults in `src/cli/commands/vaults_map_sync.go`
+- [X] T039 [P] [US3] Integrate secrets flows into TUI (list/search/map/sync) reusing commands in `src/cli/tui/secrets.go`
 
 **Checkpoint**: User Story 3 independently testable; secrets mapping and sync deliver redacted flows
 

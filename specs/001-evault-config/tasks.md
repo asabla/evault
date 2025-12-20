@@ -130,7 +130,7 @@ description: "Task list for evault config hygiene tool"
 **Purpose**: Improvements that affect multiple user stories
 
 - [X] T040 [P] Documentation updates for CLI/TUI flows and quickstart in `specs/001-evault-config/quickstart.md` and `README.md`
-- [ ] T041 [P] Performance and determinism tuning (bounded concurrency settings, stable ordering) in `src/core/*`
+- [X] T041 [P] Performance and determinism tuning (bounded concurrency settings, stable ordering) in `src/core/*`
 - [ ] T042 Security and UX hardening (redaction audit, error messaging) across `src/core` and `src/cli`
 - [ ] T043 Run quickstart validation commands end-to-end in `scripts/` or CI config
 

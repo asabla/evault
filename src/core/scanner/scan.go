@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"evault/src/core/diff"
@@ -17,6 +18,7 @@ func Scan(root string) (diff.Report, error) {
 		return diff.Report{}, err
 	}
 
+	sort.Strings(examples)
 	pairs := NewPairer().Pair(examples)
 	ldr := parser.NewLoader()
 	for i := range pairs {

@@ -1,7 +1,6 @@
 package writer
 
 import (
-	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -46,8 +45,4 @@ func RestoreFile(backupPath, dest string) error {
 		return err
 	}
 	return nil
-}
-
-func BackupName(path string) string {
-	return fmt.Sprintf("%s.bak", filepath.Base(path))
 }

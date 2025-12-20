@@ -18,7 +18,8 @@ var applyCmd = &cobra.Command{
 	Short: "Apply plan to create/update configs",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		dry, _ := cmd.Flags().GetBool("dry-run")
-		pr := writer.PlanRequest{DryRun: dry, Plan: writer.BuildPlan(nil)}
+		plan := writer.BuildPlan(nil)
+		pr := writer.PlanRequest{DryRun: dry, Plan: plan}
 		if err := writer.Execute(pr); err != nil {
 			return err
 		}

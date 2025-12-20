@@ -77,6 +77,7 @@ type ApplyAction struct {
 	ToState              string
 	HashedComparison     string
 	RequiresConfirmation bool
+	BackupPath           string
 }
 
 type SessionCache struct {

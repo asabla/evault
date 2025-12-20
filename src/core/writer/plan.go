@@ -4,20 +4,39 @@ import (
 	"evault/src/models"
 )
 
-// BuildPlan derives actions from issues and current pairs.
+// BuildPlan derives actions from pairs and detected states.
 func BuildPlan(pairs []models.ConfigurationPair) models.ApplyPlan {
 	var actions []models.ApplyAction
 	for _, pair := range pairs {
 		target := pair.RealPath
 		if target == "" {
-			target = pair.ExamplePath[:len(pair.ExamplePath)-len(".example")]
+			target = pair.ExamplePath
+			if len(pair.ExamplePath) > len(".example") {
+				target = pair.ExamplePath[:len(pair.ExamplePath)-len(".example")]
+			}
 		}
 		for _, key := range pair.Keys {
-			if key.Presence == "example-only" {
-				actions = append(actions, models.ApplyAction{Type: "create_file", Key: key.Key, ToState: "", RequiresConfirmation: true, FromState: "missing", HashedComparison: key.HashPrefix, TargetPath: target})
-			}
-			if key.RealValueState == "empty" {
-				actions = append(actions, models.ApplyAction{Type: "write_value", Key: key.Key, ToState: key.ExampleValueState, FromState: "empty", RequiresConfirmation: true, TargetPath: target})
+			switch {
+			case key.Presence == "example-only":
+				actions = append(actions, models.ApplyAction{
+					Type:                 "create_file",
+					Key:                  key.Key,
+					ToState:              "missing",
+					FromState:            "missing",
+					RequiresConfirmation: true,
+					HashedComparison:     key.HashPrefix,
+					TargetPath:           target,
+				})
+			case key.RealValueState == "empty" && key.ExampleValueState != "empty":
+				actions = append(actions, models.ApplyAction{
+					Type:                 "write_value",
+					Key:                  key.Key,
+					FromState:            "empty",
+					ToState:              key.ExampleValueState,
+					RequiresConfirmation: true,
+					HashedComparison:     key.HashPrefix,
+					TargetPath:           target,
+				})
 			}
 		}
 	}

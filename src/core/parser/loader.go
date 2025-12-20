@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"evault/src/models"
+	"gopkg.in/yaml.v3"
 )
 
 // Loader reads config files and normalizes into ConfigurationPair with keyed entries.
@@ -25,7 +26,7 @@ func (l *Loader) Load(pair models.ConfigurationPair, exampleData, realData []byt
 	case "json":
 		return l.loadJSON(pair, exampleData, realData)
 	case "yaml":
-		return pair, errors.New("yaml not implemented")
+		return l.loadYAML(pair, exampleData, realData)
 	default:
 		return pair, errors.New("unsupported format")
 	}
@@ -34,23 +35,22 @@ func (l *Loader) Load(pair models.ConfigurationPair, exampleData, realData []byt
 func (l *Loader) loadEnv(pair models.ConfigurationPair, exampleData, realData []byte) (models.ConfigurationPair, error) {
 	example := parseEnv(exampleData)
 	real := parseEnv(realData)
-	keys := unionKeys(example, real)
-	for _, k := range keys {
-		exVal, exOK := example[k]
-		reVal, reOK := real[k]
-		entry := models.KeyEntry{Key: k}
-		setPresence(&entry, exOK, reOK)
-		entry.ExampleValueState = valueState(exVal)
-		entry.RealValueState = valueState(reVal)
-		pair.Keys = append(pair.Keys, entry)
-	}
-	sort.Slice(pair.Keys, func(i, j int) bool { return pair.Keys[i].Key < pair.Keys[j].Key })
-	return pair, nil
+	return l.buildEntries(pair, example, real), nil
 }
 
 func (l *Loader) loadJSON(pair models.ConfigurationPair, exampleData, realData []byte) (models.ConfigurationPair, error) {
 	example := parseJSONFlat(exampleData)
 	real := parseJSONFlat(realData)
+	return l.buildEntries(pair, example, real), nil
+}
+
+func (l *Loader) loadYAML(pair models.ConfigurationPair, exampleData, realData []byte) (models.ConfigurationPair, error) {
+	example := parseYAMLFlat(exampleData)
+	real := parseYAMLFlat(realData)
+	return l.buildEntries(pair, example, real), nil
+}
+
+func (l *Loader) buildEntries(pair models.ConfigurationPair, example, real map[string]string) models.ConfigurationPair {
 	keys := unionKeys(example, real)
 	for _, k := range keys {
 		exVal, exOK := example[k]
@@ -62,7 +62,7 @@ func (l *Loader) loadJSON(pair models.ConfigurationPair, exampleData, realData [
 		pair.Keys = append(pair.Keys, entry)
 	}
 	sort.Slice(pair.Keys, func(i, j int) bool { return pair.Keys[i].Key < pair.Keys[j].Key })
-	return pair, nil
+	return pair
 }
 
 func setPresence(entry *models.KeyEntry, exOK, reOK bool) {
@@ -94,13 +94,58 @@ func parseEnv(data []byte) map[string]string {
 }
 
 func parseJSONFlat(data []byte) map[string]string {
-	result := make(map[string]string)
-	var m map[string]interface{}
-	_ = json.Unmarshal(data, &m)
-	for k, v := range m {
-		result[k] = toString(v)
+	var raw interface{}
+	_ = json.Unmarshal(data, &raw)
+	return flattenGeneric(raw)
+}
+
+func parseYAMLFlat(data []byte) map[string]string {
+	var raw interface{}
+	_ = yaml.Unmarshal(data, &raw)
+	return flattenGeneric(raw)
+}
+
+func flattenGeneric(v interface{}) map[string]string {
+	out := make(map[string]string)
+	flattenInto(out, "", v)
+	return out
+}
+
+func flattenInto(out map[string]string, prefix string, v interface{}) {
+	switch t := v.(type) {
+	case map[string]interface{}:
+		for k, val := range t {
+			next := k
+			if prefix != "" {
+				next = prefix + "." + k
+			}
+			flattenInto(out, next, val)
+		}
+	case map[interface{}]interface{}:
+		for k, val := range t {
+			keyStr := fmt.Sprintf("%v", k)
+			next := keyStr
+			if prefix != "" {
+				next = prefix + "." + keyStr
+			}
+			flattenInto(out, next, val)
+		}
+	case []interface{}:
+		for idx, val := range t {
+			childPrefix := prefix
+			if childPrefix == "" {
+				childPrefix = fmt.Sprintf("[%d]", idx)
+			} else {
+				childPrefix = fmt.Sprintf("%s[%d]", prefix, idx)
+			}
+			flattenInto(out, childPrefix, val)
+		}
+	default:
+		if prefix == "" {
+			return
+		}
+		out[prefix] = toString(t)
 	}
-	return result
 }
 
 func toString(v interface{}) string {
@@ -109,8 +154,17 @@ func toString(v interface{}) string {
 		return t
 	case float64:
 		return strings.TrimRight(strings.TrimRight(fmt.Sprintf("%f", t), "0"), ".")
+	case int:
+		return fmt.Sprintf("%d", t)
+	case int64:
+		return fmt.Sprintf("%d", t)
+	case bool:
+		if t {
+			return "true"
+		}
+		return "false"
 	default:
-		return ""
+		return fmt.Sprintf("%v", t)
 	}
 }
 
@@ -138,5 +192,6 @@ func unionKeys(a, b map[string]string) []string {
 	for k := range keys {
 		out = append(out, k)
 	}
+	sort.Strings(out)
 	return out
 }

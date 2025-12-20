@@ -9,12 +9,12 @@
 - Run CLI help: `./evault --help`
 
 ## Commands (CLI-first)
-- Scan: `./evault scan --root . --format json`
+- Scan: `./evault scan --root . --output json`
 - Report (human): `./evault scan --root . --output table`
-- Apply missing configs (dry-run default): `./evault apply --dry-run`
+- Apply missing configs (dry-run default): `./evault apply --root . --dry-run --output-json`
 - Vaults: `./evault vaults`
-- Map keys to secrets: `./evault map --root . --vault myvault --threshold 0.72`
-- Sync secrets locally: `./evault sync --root . --vault myvault --dry-run`
+- Map keys to secrets: `./evault map --vault myvault --query API_KEY --threshold 0.5 --output-json`
+- Sync secrets locally: `./evault sync --vault myvault --secret API_KEY --output-json`
 
 ## TUI
 - Launch guided mode: `./evault tui`

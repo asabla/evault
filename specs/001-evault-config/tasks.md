@@ -60,19 +60,19 @@ description: "Task list for evault config hygiene tool"
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] Unit tests for parser normalization and diff classification in `tests/unit/parser_diff_test.go`
-- [ ] T016 [P] [US1] Integration test for scan/report flow on fixtures in `tests/integration/scan_report_test.go`
-- [ ] T017 [P] [US1] E2E test for `evault scan` CLI output (json/table) in `tests/e2e/scan_cli_test.go`
+- [X] T015 [P] [US1] Unit tests for parser normalization and diff classification in `tests/unit/parser_diff_test.go`
+- [X] T016 [P] [US1] Integration test for scan/report flow on fixtures in `tests/integration/scan_report_test.go`
+- [X] T017 [P] [US1] E2E test for `evault scan` CLI output (json/table) in `tests/e2e/scan_cli_test.go`
 
 ### Implementation for User Story 1
 
-- [ ] T018 [P] [US1] Complete scanner pairing logic with example↔real matching rules in `src/core/scanner/pairer.go`
-- [ ] T019 [P] [US1] Implement normalized parsing for env/yaml/json with placeholder detection in `src/core/parser/loader.go`
-- [ ] T020 [P] [US1] Implement diff/classification producing issues with deterministic ordering in `src/core/diff/report.go`
-- [ ] T021 [P] [US1] Add report formatter (json/table) with redaction in `src/core/scanner/report.go`
-- [ ] T022 [US1] Implement Cobra command `scan` wiring core services and flags in `src/cli/commands/scan.go`
-- [ ] T023 [P] [US1] Add deterministic hashing helpers for placeholder comparisons in `src/core/diff/hash.go`
-- [ ] T024 [US1] Integrate scan flow into Bubble Tea TUI wrapper reusing command tree in `src/cli/tui/scan.go`
+- [X] T018 [P] [US1] Complete scanner pairing logic with example↔real matching rules in `src/core/scanner/pairer.go`
+- [X] T019 [P] [US1] Implement normalized parsing for env/yaml/json with placeholder detection in `src/core/parser/loader.go`
+- [X] T020 [P] [US1] Implement diff/classification producing issues with deterministic ordering in `src/core/diff/report.go`
+- [X] T021 [P] [US1] Add report formatter (json/table) with redaction in `src/core/scanner/report.go`
+- [X] T022 [US1] Implement Cobra command `scan` wiring core services and flags in `src/cli/commands/scan.go`
+- [X] T023 [P] [US1] Add deterministic hashing helpers for placeholder comparisons in `src/core/diff/hash.go`
+- [X] T024 [US1] Integrate scan flow into Bubble Tea TUI wrapper reusing command tree in `src/cli/tui/scan.go`
 
 **Checkpoint**: User Story 1 independently testable and delivers MVP scan/report
 

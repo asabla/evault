@@ -1,0 +1,114 @@
+openapi: 3.0.0
+info:
+  title: evault CLI Contracts
+  version: 0.1.0
+paths:
+  /providers:
+    get:
+      summary: List detected vault providers
+      responses:
+        '200':
+          description: Provider list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderDescriptor'
+  /vaults:
+    get:
+      summary: List accessible vaults for chosen provider
+      parameters:
+        - in: query
+          name: provider
+          description: Provider selection (explicit); if omitted, auto-selection applies
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Vault list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VaultDescriptor'
+  /secrets/search:
+    post:
+      summary: Search secrets for key suggestions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider:
+                  type: string
+                  description: Provider selection (explicit); if omitted, auto-selection applies
+                vault:
+                  type: string
+                query:
+                  type: string
+                threshold:
+                  type: number
+              required: [vault, query]
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SecretSuggestion'
+components:
+  schemas:
+    ProviderDescriptor:
+      type: object
+      properties:
+        providerId:
+          type: string
+        displayName:
+          type: string
+        available:
+          type: boolean
+        reason:
+          type: string
+          nullable: true
+        warnings:
+          type: array
+          items:
+            type: string
+      required: [providerId, displayName, available]
+    VaultDescriptor:
+      type: object
+      properties:
+        name:
+          type: string
+        authState:
+          type: string
+        accessible:
+          type: boolean
+        warnings:
+          type: array
+          items:
+            type: string
+    SecretSuggestion:
+      type: object
+      properties:
+        configKey:
+          type: string
+        candidates:
+          type: array
+          items:
+            type: object
+            properties:
+              secretName:
+                type: string
+              vaultName:
+                type: string
+              score:
+                type: number
+              reason:
+                type: string

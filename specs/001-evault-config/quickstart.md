@@ -11,9 +11,8 @@
 ## Commands (CLI-first)
 - Scan: `./evault scan --root . --format json`
 - Report (human): `./evault scan --root . --output table`
-- Apply missing configs: `./evault apply --plan plan.json --dry-run --backup`
-- Vaults: `./evault vaults list`
-- Search secrets: `./evault secrets search --vault myvault --query KEY --threshold 0.72`
+- Apply missing configs (dry-run default): `./evault apply --dry-run`
+- Vaults: `./evault vaults`
 - Map keys to secrets: `./evault map --root . --vault myvault --threshold 0.72`
 - Sync secrets locally: `./evault sync --root . --vault myvault --dry-run`
 

@@ -34,7 +34,7 @@ func (p *AzureProvider) credential(ctx context.Context) (azcore.TokenCredential,
 	if p.auth.UseCLI {
 		cred, err := azidentity.NewAzureCLICredential(nil)
 		if err != nil {
-			return nil, fmt.Errorf("azure credential (cli): %w", err)
+			return nil, fmt.Errorf("azure credential cli %w", err)
 		}
 		p.cred = cred
 		return cred, nil
@@ -42,14 +42,14 @@ func (p *AzureProvider) credential(ctx context.Context) (azcore.TokenCredential,
 	if p.auth.ClientID != "" && p.auth.ClientSecret != "" && p.auth.TenantID != "" {
 		cred, err := azidentity.NewClientSecretCredential(p.auth.TenantID, p.auth.ClientID, p.auth.ClientSecret, nil)
 		if err != nil {
-			return nil, fmt.Errorf("azure credential (client secret): %w", err)
+			return nil, fmt.Errorf("azure credential client secret %w", err)
 		}
 		p.cred = cred
 		return cred, nil
 	}
 	cred, err := azidentity.NewDefaultAzureCredential(nil)
 	if err != nil {
-		return nil, fmt.Errorf("azure credential (default): %w", err)
+		return nil, fmt.Errorf("azure credential default %w", err)
 	}
 	p.cred = cred
 	return cred, nil
@@ -62,11 +62,11 @@ func (p *AzureProvider) ListVaults(ctx context.Context) ([]models.VaultDescripto
 
 	cred, err := p.credential(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("list vaults: credential: %w", err)
+		return nil, fmt.Errorf("list vaults credential %w", err)
 	}
 	client, err := armkeyvault.NewVaultsClient(p.auth.SubscriptionID, cred, nil)
 	if err != nil {
-		return nil, fmt.Errorf("list vaults: client: %w", err)
+		return nil, fmt.Errorf("list vaults client %w", err)
 	}
 
 	pager := client.NewListBySubscriptionPager(nil)
@@ -74,7 +74,7 @@ func (p *AzureProvider) ListVaults(ctx context.Context) ([]models.VaultDescripto
 	for pager.More() {
 		resp, err := pager.NextPage(ctx)
 		if err != nil {
-			return out, fmt.Errorf("list vaults: next page: %w", err)
+			return out, fmt.Errorf("list vaults next page %w", err)
 		}
 
 		for _, v := range resp.Value {
@@ -102,11 +102,11 @@ func (p *AzureProvider) SearchSecrets(ctx context.Context, vault string, query s
 
 	cred, err := p.credential(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("search secrets: credential: %w", err)
+		return nil, fmt.Errorf("search secrets credential %w", err)
 	}
 	client, err := azsecrets.NewClient(vaultBaseURL(vault), cred, nil)
 	if err != nil {
-		return nil, fmt.Errorf("search secrets: client: %w", err)
+		return nil, fmt.Errorf("search secrets client %w", err)
 	}
 
 	pager := client.NewListSecretPropertiesPager(nil)
@@ -114,7 +114,7 @@ func (p *AzureProvider) SearchSecrets(ctx context.Context, vault string, query s
 	for pager.More() {
 		page, err := pager.NextPage(ctx)
 		if err != nil {
-			return nil, fmt.Errorf("search secrets: next page: %w", err)
+			return nil, fmt.Errorf("search secrets next page %w", err)
 		}
 
 		for _, prop := range page.Value {
@@ -146,15 +146,15 @@ func (p *AzureProvider) FetchSecret(ctx context.Context, vault string, name stri
 	}
 	cred, err := p.credential(ctx)
 	if err != nil {
-		return "", fmt.Errorf("fetch secret: credential: %w", err)
+		return "", fmt.Errorf("fetch secret credential %w", err)
 	}
 	client, err := azsecrets.NewClient(vaultBaseURL(vault), cred, nil)
 	if err != nil {
-		return "", fmt.Errorf("fetch secret: client: %w", err)
+		return "", fmt.Errorf("fetch secret client %w", err)
 	}
 	resp, err := client.GetSecret(ctx, name, "", nil)
 	if err != nil {
-		return "", fmt.Errorf("fetch secret: get secret: %w", err)
+		return "", fmt.Errorf("fetch secret get secret %w", err)
 	}
 
 	if resp.Value == nil {

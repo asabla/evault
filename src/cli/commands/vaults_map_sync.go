@@ -62,7 +62,8 @@ var vaultsCmd = &cobra.Command{
 		vaults, err := prov.ListVaults(ctx)
 
 		if err != nil {
-			return err
+			fmt.Fprintf(os.Stderr, "error listing vaults: %v\n", err)
+			return fmt.Errorf("failed to list vaults: %w", err)
 		}
 		data, _ := json.MarshalIndent(vaults, "", "  ")
 		fmt.Println(string(data))
@@ -88,7 +89,8 @@ var mapCmd = &cobra.Command{
 		suggestions, err := prov.SearchSecrets(ctx, vault, query, threshold)
 
 		if err != nil {
-			return err
+			fmt.Fprintf(os.Stderr, "error searching secrets: %v\n", err)
+			return fmt.Errorf("failed to search secrets: %w", err)
 		}
 		if outputJSON {
 			data, _ := json.MarshalIndent(suggestions, "", "  ")
@@ -126,7 +128,8 @@ var syncCmd = &cobra.Command{
 		prov := provider.NewAzureProvider(auth)
 		val, err := prov.FetchSecret(ctx, vault, secret)
 		if err != nil {
-			return err
+			fmt.Fprintf(os.Stderr, "error fetching secret: %v\n", err)
+			return fmt.Errorf("failed to fetch secret: %w", err)
 		}
 		if outputJSON {
 			data, _ := json.MarshalIndent(map[string]string{"vault": vault, "secret": secret, "value": "***"}, "", "  ")

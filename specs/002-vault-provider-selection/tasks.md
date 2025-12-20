@@ -21,12 +21,12 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 
 **Purpose**: Wire dependencies and create file scaffolding required by all stories
 
-- [ ] T001 Add HashiCorp Vault Go client dependency in `go.mod`
-- [ ] T002 [P] Scaffold Vault provider implementation file at `src/core/provider/vault.go`
-- [ ] T003 [P] Scaffold provider registry/availability helpers at `src/core/provider/registry.go`
-- [ ] T004 [P] Scaffold CLI provider selection helpers at `src/cli/commands/provider_select.go`
-- [ ] T005 [P] Add minimal provider descriptor model at `src/models/provider.go`
-- [ ] T006 Run dependency tidy after adding Vault client in `go.sum`
+- [x] T001 Add HashiCorp Vault Go client dependency in `go.mod`
+- [x] T002 [P] Scaffold Vault provider implementation file at `src/core/provider/vault.go`
+- [x] T003 [P] Scaffold provider registry/availability helpers at `src/core/provider/registry.go`
+- [x] T004 [P] Scaffold CLI provider selection helpers at `src/cli/commands/provider_select.go`
+- [x] T005 [P] Add minimal provider descriptor model at `src/models/provider.go`
+- [x] T006 Run dependency tidy after adding Vault client in `go.sum`
 
 ---
 
@@ -34,13 +34,13 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 
 **Purpose**: Core provider primitives that MUST be complete before implementing any user story flows
 
-- [ ] T007 Implement provider identifiers and display names in `src/core/provider/registry.go`
-- [ ] T008 Implement provider availability checks in `src/core/provider/registry.go`
-- [ ] T009 Implement deterministic provider ordering for prompts/output in `src/core/provider/registry.go`
-- [ ] T010 Implement Vault provider config loading from environment in `src/core/provider/vault.go`
-- [ ] T011 Implement minimal Vault provider availability probe in `src/core/provider/vault.go`
-- [ ] T012 [P] Add unit tests for provider registry ordering and availability in `tests/unit/provider_registry_test.go`
-- [ ] T013 [P] Add integration test harness for a fake Vault HTTP server in `tests/integration/vault_server_test.go`
+- [x] T007 Implement provider identifiers and display names in `src/core/provider/registry.go`
+- [x] T008 Implement provider availability checks in `src/core/provider/registry.go`
+- [x] T009 Implement deterministic provider ordering for prompts/output in `src/core/provider/registry.go`
+- [x] T010 Implement Vault provider config loading from environment in `src/core/provider/vault.go`
+- [x] T011 Implement minimal Vault provider availability probe in `src/core/provider/vault.go`
+- [x] T012 [P] Add unit tests for provider registry ordering and availability in `tests/unit/provider_registry_test.go`
+- [x] T013 [P] Add integration test harness for a fake Vault HTTP server in `tests/integration/vault_server_test.go`
 
 **Checkpoint**: Provider registry exists, providers can be checked for availability, and Vault provider can be instantiated without exposing secrets.
 
@@ -54,19 +54,19 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 
 ### Tests for User Story 1
 
-- [ ] T014 [P] [US1] Unit test auto-selection: single provider -> no prompt in `tests/unit/provider_select_auto_test.go`
-- [ ] T015 [P] [US1] Unit test auto-selection: multiple providers -> prompt required in `tests/unit/provider_select_auto_test.go`
-- [ ] T016 [P] [US1] Unit test non-interactive auto-selection fails clearly in `tests/unit/provider_select_auto_test.go`
+- [x] T014 [P] [US1] Unit test auto-selection: single provider -> no prompt in `tests/unit/provider_select_auto_test.go`
+- [x] T015 [P] [US1] Unit test auto-selection: multiple providers -> prompt required in `tests/unit/provider_select_auto_test.go`
+- [x] T016 [P] [US1] Unit test non-interactive auto-selection fails clearly in `tests/unit/provider_select_auto_test.go`
 - [ ] T017 [P] [US1] Integration test auto-selection uses Vault when selected in `tests/integration/provider_select_integration_test.go`
 - [ ] T018 [P] [US1] E2E test auto-selection prompts when multiple providers are usable in `tests/e2e/provider_auto_prompt_cli_test.go`
 
 ### Implementation for User Story 1
 
-- [ ] T019 [US1] Replace hardcoded `auto|azure|mock` validation to include Vault in `src/cli/commands/vaults_map_sync.go`
-- [ ] T020 [US1] Implement interactive provider prompt (stdin) in `src/cli/commands/provider_select.go`
-- [ ] T021 [US1] Implement non-interactive detection (no stdin) and actionable error in `src/cli/commands/provider_select.go`
-- [ ] T022 [US1] Implement `auto` provider resolution using registry availability in `src/cli/commands/provider_select.go`
-- [ ] T023 [US1] Update `vaults` command to use shared selection in `src/cli/commands/vaults_map_sync.go`
+- [x] T019 [US1] Replace hardcoded `auto|azure|mock` validation to include Vault in `src/cli/commands/vaults_map_sync.go`
+- [x] T020 [US1] Implement interactive provider prompt (stdin) in `src/cli/commands/provider_select.go`
+- [x] T021 [US1] Implement non-interactive detection (no stdin) and actionable error in `src/cli/commands/provider_select.go`
+- [x] T022 [US1] Implement `auto` provider resolution using registry availability in `src/cli/commands/provider_select.go`
+- [x] T023 [US1] Update `vaults` command to use shared selection in `src/cli/commands/vaults_map_sync.go`
 
 **Checkpoint**: Auto selection works, prompts only when needed, and fails fast in non-interactive environments unless explicit provider is supplied.
 
@@ -80,19 +80,19 @@ description: "Task list for implementing HashiCorp Vault provider support and pr
 
 ### Tests for User Story 2
 
-- [ ] T024 [P] [US2] Unit test explicit provider selection bypasses prompting in `tests/unit/provider_select_explicit_test.go`
-- [ ] T025 [P] [US2] Unit test explicit provider unknown -> error in `tests/unit/provider_select_explicit_test.go`
-- [ ] T026 [P] [US2] Integration test explicit Vault selection drives ListVaults via fake server in `tests/integration/vault_provider_integration_test.go`
+- [x] T024 [P] [US2] Unit test explicit provider selection bypasses prompting in `tests/unit/provider_select_explicit_test.go`
+- [x] T025 [P] [US2] Unit test explicit provider unknown -> error in `tests/unit/provider_select_explicit_test.go`
+- [x] T026 [P] [US2] Integration test explicit Vault selection drives ListVaults via fake server in `tests/integration/vault_provider_integration_test.go`
 - [ ] T027 [P] [US2] E2E test `--provider mock` still works unchanged in `tests/e2e/secrets_mock_cli_test.go`
 
 ### Implementation for User Story 2
 
-- [ ] T028 [US2] Update provider flag help text to include vault in `src/cli/commands/vaults_map_sync.go`
-- [ ] T029 [US2] Implement explicit provider routing (azure/mock/vault) in `src/cli/commands/provider_select.go`
-- [ ] T030 [US2] Wire explicit provider selection into `map` and `sync` flows in `src/cli/commands/vaults_map_sync.go`
-- [ ] T031 [US2] Implement Vault provider ListVaults mapping to mounts in `src/core/provider/vault.go`
-- [ ] T032 [US2] Implement Vault provider SearchSecrets using safe listing and deterministic ranking in `src/core/provider/vault.go`
-- [ ] T033 [US2] Implement Vault provider FetchSecret (no printing) in `src/core/provider/vault.go`
+- [x] T028 [US2] Update provider flag help text to include vault in `src/cli/commands/vaults_map_sync.go`
+- [x] T029 [US2] Implement explicit provider routing (azure/mock/vault) in `src/cli/commands/provider_select.go`
+- [x] T031 [US2] Implement Vault provider ListVaults mapping to mounts in `src/core/provider/vault.go`
+- [x] T032 [US2] Implement Vault provider SearchSecrets using safe listing and deterministic ranking in `src/core/provider/vault.go`
+- [x] T033 [US2] Implement Vault provider FetchSecret (no printing) in `src/core/provider/vault.go`
+
 
 **Checkpoint**: Explicit provider selection works across `vaults`, `map`, and `sync` without interactive prompts.
 

@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 	"time"
 
@@ -20,6 +19,7 @@ import (
 const (
 	providerAuto  = "auto"
 	providerAzure = "azure"
+	providerVault = "vault"
 	providerMock  = "mock"
 )
 
@@ -32,7 +32,7 @@ func bindAuthFlags(cmd *cobra.Command) {
 }
 
 func bindProviderFlags(cmd *cobra.Command) {
-	cmd.Flags().String("provider", providerAuto, "Secret provider: auto|azure|mock")
+	cmd.Flags().String("provider", providerAuto, "Secret provider: auto|azure|vault|mock")
 }
 
 func providerMode(cmd *cobra.Command) (string, error) {
@@ -42,7 +42,7 @@ func providerMode(cmd *cobra.Command) (string, error) {
 		mode = providerAuto
 	}
 	switch mode {
-	case providerAuto, providerAzure, providerMock:
+	case providerAuto, providerAzure, providerVault, providerMock:
 		return mode, nil
 	default:
 		return "", fmt.Errorf("unknown provider %q", mode)
@@ -69,44 +69,13 @@ func authConfig(cmd *cobra.Command) provider.AuthConfig {
 	}
 }
 
-func azureUsable(auth provider.AuthConfig, requireSubscription bool) bool {
-	if requireSubscription && auth.SubscriptionID == "" {
-		return false
-	}
-
-	hasAnyCred := auth.ClientID != "" || auth.ClientSecret != "" || auth.TenantID != ""
-	hasAllCreds := auth.ClientID != "" && auth.ClientSecret != "" && auth.TenantID != ""
-	if hasAnyCred && !hasAllCreds {
-		return false
-	}
-	if hasAllCreds {
-		return true
-	}
-
-	if auth.UseCLI {
-		_, err := exec.LookPath("az")
-		return err == nil
-	}
-	return false
-}
-
-func selectSecretProvider(cmd *cobra.Command, auth provider.AuthConfig, requireSubscription bool) (provider.SecretProvider, string, string, error) {
+func selectSecretProvider(ctx context.Context, cmd *cobra.Command, auth provider.AuthConfig, requireSubscription bool) (provider.SecretProvider, string, string, error) {
 	mode, err := providerMode(cmd)
 	if err != nil {
 		return nil, "", "", err
 	}
 
-	switch mode {
-	case providerAzure:
-		return provider.NewAzureProvider(auth), providerAzure, "", nil
-	case providerMock:
-		return provider.NewMockProvider(), providerMock, "", nil
-	default:
-		if azureUsable(auth, requireSubscription) {
-			return provider.NewAzureProvider(auth), providerAzure, "", nil
-		}
-		return provider.NewMockProvider(), providerMock, "azure key vault unavailable; using mock provider", nil
-	}
+	return SelectSecretProvider(ctx, mode, auth, ProviderSelectionConfig{RequireAzureSubscription: requireSubscription})
 }
 
 func init() {
@@ -139,7 +108,7 @@ var vaultsCmd = &cobra.Command{
 		defer cancel()
 
 		auth := authConfig(cmd)
-		prov, _, notice, err := selectSecretProvider(cmd, auth, true)
+		prov, _, notice, err := selectSecretProvider(ctx, cmd, auth, true)
 		if err != nil {
 			return err
 		}
@@ -174,7 +143,7 @@ var mapCmd = &cobra.Command{
 		defer cancel()
 
 		auth := authConfig(cmd)
-		prov, providerName, notice, err := selectSecretProvider(cmd, auth, false)
+		prov, providerName, notice, err := selectSecretProvider(ctx, cmd, auth, false)
 		if err != nil {
 			return err
 		}
@@ -224,7 +193,7 @@ var syncCmd = &cobra.Command{
 		defer cancel()
 
 		auth := authConfig(cmd)
-		prov, _, notice, err := selectSecretProvider(cmd, auth, false)
+		prov, _, notice, err := selectSecretProvider(ctx, cmd, auth, false)
 		if err != nil {
 			return err
 		}

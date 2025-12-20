@@ -20,6 +20,7 @@ Cross-platform Go 1.24 CLI/TUI for scanning config files, planning/applying safe
 - Default provider selection is `--provider auto`.
 - Supported providers: `azure`, `vault`, `mock`.
 - If multiple providers are available in `auto` mode, the CLI prompts for a selection in interactive runs; in non-interactive runs it fails with an actionable error.
+- Test/debug: set `EVAULT_DISABLE_MOCK=1` to exclude the mock provider from auto-detection (useful to exercise the "no providers available" path).
 
 **HashiCorp Vault env vars**
 - Required: `VAULT_ADDR`

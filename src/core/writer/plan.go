@@ -27,6 +27,16 @@ func BuildPlan(pairs []models.ConfigurationPair) models.ApplyPlan {
 					HashedComparison:     key.HashPrefix,
 					TargetPath:           target,
 				})
+			case key.RealValueState == "placeholder" && key.ExampleValueState == "value":
+				actions = append(actions, models.ApplyAction{
+					Type:                 "write_value",
+					Key:                  key.Key,
+					FromState:            "placeholder",
+					ToState:              "value",
+					RequiresConfirmation: true,
+					HashedComparison:     key.HashPrefix,
+					TargetPath:           target,
+				})
 			case key.RealValueState == "empty" && key.ExampleValueState != "empty":
 				actions = append(actions, models.ApplyAction{
 					Type:                 "write_value",
@@ -40,5 +50,6 @@ func BuildPlan(pairs []models.ConfigurationPair) models.ApplyPlan {
 			}
 		}
 	}
+
 	return models.ApplyPlan{Actions: actions, DryRun: true}
 }

@@ -26,7 +26,7 @@ var providersCmd = &cobra.Command{
 
 		outputJSON, err := cmd.Flags().GetBool("output-json")
 		if err != nil {
-			return fmt.Errorf("read flag output-json: %w", err)
+			return err
 		}
 
 		auth := authConfig(cmd)
@@ -35,7 +35,7 @@ var providersCmd = &cobra.Command{
 		if outputJSON {
 			data, err := json.MarshalIndent(descriptors, "", "  ")
 			if err != nil {
-				return fmt.Errorf("marshal providers: %w", err)
+				return err
 			}
 			_, _ = cmd.OutOrStdout().Write(append(data, '\n'))
 			return nil

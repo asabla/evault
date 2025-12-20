@@ -45,7 +45,7 @@ func providerMode(cmd *cobra.Command) (string, error) {
 	case providerAuto, providerAzure, providerVault, providerMock:
 		return mode, nil
 	default:
-		return "", fmt.Errorf("unknown provider %q", mode)
+		return "", errors.New("unknown provider")
 	}
 }
 

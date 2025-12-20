@@ -44,3 +44,19 @@ func TestExplicitProviderUnknownError(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
+
+func TestExplicitProviderUnavailableFailsFast(t *testing.T) {
+	t.Setenv("EVAULT_DISABLE_MOCK", "1")
+	ctx := context.Background()
+
+	_, _, _, err := commands.SelectSecretProvider(ctx, "mock", provider.AuthConfig{}, commands.ProviderSelectionConfig{})
+	if err == nil {
+		t.Fatalf("expected error")
+	}
+	if !strings.Contains(err.Error(), "selected provider") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(err.Error(), "unavailable") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}

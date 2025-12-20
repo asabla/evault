@@ -47,7 +47,7 @@ func NewVaultProviderFromEnv(ctx context.Context) (*VaultProvider, error) {
 func vaultAuthConfigFromEnv() (VaultAuthConfig, error) {
 	addr := strings.TrimSpace(os.Getenv("VAULT_ADDR"))
 	if addr == "" {
-		return VaultAuthConfig{}, errors.New("vault address missing (set VAULT_ADDR)")
+		return VaultAuthConfig{}, errors.New("vault address missing set VAULT_ADDR")
 	}
 
 	cfg := VaultAuthConfig{
@@ -85,7 +85,7 @@ func vaultClient(ctx context.Context, auth VaultAuthConfig) (*api.Client, string
 
 	client, err := api.NewClient(config)
 	if err != nil {
-		return nil, "", fmt.Errorf("vault client: %w", err)
+		return nil, "", fmt.Errorf("vault client %w", err)
 	}
 	if auth.Namespace != "" {
 		client.SetNamespace(auth.Namespace)
@@ -99,15 +99,15 @@ func vaultClient(ctx context.Context, auth VaultAuthConfig) (*api.Client, string
 		login := map[string]any{"role_id": auth.RoleID, "secret_id": auth.SecretID}
 		secret, err := client.Logical().WriteWithContext(ctx, "auth/approle/login", login)
 		if err != nil {
-			return nil, "", fmt.Errorf("vault approle login: %w", err)
+			return nil, "", fmt.Errorf("vault approle login %w", err)
 		}
 		if secret == nil || secret.Auth == nil || secret.Auth.ClientToken == "" {
-			return nil, "", errors.New("vault approle login: token missing")
+			return nil, "", errors.New("vault approle login token missing")
 		}
 		client.SetToken(secret.Auth.ClientToken)
 		return client, "approle", nil
 	default:
-		return nil, "", errors.New("vault token missing (set VAULT_TOKEN or VAULT_ROLE_ID/VAULT_SECRET_ID)")
+		return nil, "", errors.New("vault token missing set VAULT_TOKEN or VAULT_ROLE_ID and VAULT_SECRET_ID")
 	}
 }
 
@@ -137,7 +137,7 @@ func VaultAvailability(ctx context.Context) (available bool, reason string, warn
 func (p *VaultProvider) ListVaults(ctx context.Context) ([]models.VaultDescriptor, error) {
 	mounts, err := p.client.Sys().ListMountsWithContext(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("list mounts: %w", err)
+		return nil, fmt.Errorf("list mounts %w", err)
 	}
 
 	paths := make([]string, 0, len(mounts))
@@ -173,7 +173,7 @@ func (p *VaultProvider) SearchSecrets(ctx context.Context, vault string, query s
 
 	keys, err := p.listKVKeys(ctx, vault)
 	if err != nil {
-		return nil, fmt.Errorf("list secrets: %w", err)
+		return nil, fmt.Errorf("list secrets %w", err)
 	}
 
 	cands := make([]models.SuggestionCandidate, 0, len(keys)+1)
@@ -203,7 +203,7 @@ func (p *VaultProvider) FetchSecret(ctx context.Context, vault string, name stri
 	path := strings.TrimSuffix(vault, "/") + "/data/" + strings.TrimPrefix(name, "/")
 	secret, err := p.client.Logical().ReadWithContext(ctx, path)
 	if err != nil {
-		return "", fmt.Errorf("read secret: %w", err)
+		return "", fmt.Errorf("read secret %w", err)
 	}
 	if secret == nil {
 		return "", errors.New("secret not found")
@@ -231,7 +231,7 @@ func (p *VaultProvider) listKVKeys(ctx context.Context, mount string) ([]string,
 
 	info, err := p.client.Sys().ListMountsWithContext(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("list mounts: %w", err)
+		return nil, fmt.Errorf("list mounts %w", err)
 	}
 	mountInfo, ok := info[mount]
 	if !ok {

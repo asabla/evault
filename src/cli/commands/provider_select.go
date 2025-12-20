@@ -37,6 +37,11 @@ func isInteractive(r io.Reader) bool {
 	return (info.Mode() & os.ModeCharDevice) != 0
 }
 
+type providerStatus struct {
+	available bool
+	reason    string
+}
+
 func selectProviderID(mode string, available []string, cfg ProviderSelectionConfig) (string, error) {
 	stdin := cfg.Stdin
 	stdout := cfg.Stdout
@@ -59,7 +64,7 @@ func selectProviderID(mode string, available []string, cfg ProviderSelectionConf
 		interactive = true
 	}
 	if !interactive {
-		return "", errors.New("multiple providers available; re-run with --provider to choose")
+		return "", errors.New("multiple providers available re-run with --provider to choose")
 	}
 
 	fmt.Fprintln(stdout, "Multiple secret providers are available:")
@@ -71,9 +76,12 @@ func selectProviderID(mode string, available []string, cfg ProviderSelectionConf
 	reader := bufio.NewReader(stdin)
 	line, err := reader.ReadString('\n')
 	if err != nil && !errors.Is(err, io.EOF) {
-		return "", fmt.Errorf("read selection: %w", err)
+		return "", fmt.Errorf("read selection %w", err)
 	}
 	line = strings.TrimSpace(line)
+	if line == "" {
+		return "", errors.New("provider selection cancelled")
+	}
 	idx := -1
 	_, _ = fmt.Sscanf(line, "%d", &idx)
 	if idx <= 0 || idx > len(available) {
@@ -101,15 +109,35 @@ func SelectSecretProvider(ctx context.Context, mode string, auth provider.AuthCo
 	}
 
 	if mode != providerAuto && mode != provider.ProviderIDAzure && mode != provider.ProviderIDVault && mode != provider.ProviderIDMock {
-		return nil, "", "", fmt.Errorf("unknown provider %q", mode)
+		return nil, "", "", errors.New("unknown provider")
 	}
 
 	descriptors := provider.DiscoverProviders(ctx, auth, cfg.RequireAzureSubscription)
+	descriptorByID := make(map[string]providerStatus, len(descriptors))
 	available := make([]string, 0, len(descriptors))
 	for _, d := range descriptors {
+		descriptorByID[d.ProviderID] = providerStatus{available: d.Available, reason: d.Reason}
 		if d.Available {
 			available = append(available, d.ProviderID)
 		}
+	}
+
+	if mode != providerAuto {
+		d, ok := descriptorByID[mode]
+		if !ok {
+			return nil, "", "", errors.New("unknown provider")
+		}
+		if !d.available {
+			reason := strings.TrimSpace(d.reason)
+			if reason == "" {
+				reason = "not available"
+			}
+			return nil, "", "", fmt.Errorf("selected provider %s is unavailable %s", mode, reason)
+		}
+	}
+
+	if mode == providerAuto && len(available) == 0 {
+		return nil, "", "", errors.New("no secret providers available configure azure or vault or use --provider mock")
 	}
 
 	selectedID, err := selectProviderID(mode, available, cfg)

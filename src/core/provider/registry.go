@@ -85,6 +85,9 @@ func discoverVault(ctx context.Context) providerAvailability {
 }
 
 func discoverMock() providerAvailability {
+	if os.Getenv("EVAULT_DISABLE_MOCK") == "1" {
+		return providerAvailability{reason: "mock provider disabled"}
+	}
 	return providerAvailability{available: true}
 }
 

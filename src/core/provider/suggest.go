@@ -10,9 +10,12 @@ func Suggest(cands []SecretCandidate, threshold float64) []SecretCandidate {
 			filtered = append(filtered, c)
 		}
 	}
-	sort.Slice(filtered, func(i, j int) bool {
+	sort.SliceStable(filtered, func(i, j int) bool {
 		if filtered[i].Score == filtered[j].Score {
-			return filtered[i].SecretName < filtered[j].SecretName
+			if filtered[i].VaultName == filtered[j].VaultName {
+				return filtered[i].SecretName < filtered[j].SecretName
+			}
+			return filtered[i].VaultName < filtered[j].VaultName
 		}
 		return filtered[i].Score > filtered[j].Score
 	})

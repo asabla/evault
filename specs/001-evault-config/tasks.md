@@ -86,16 +86,16 @@ description: "Task list for evault config hygiene tool"
 
 ### Tests for User Story 2
 
-- [ ] T025 [P] [US2] Integration test for apply plan generation and backup behavior in `tests/integration/apply_plan_test.go`
-- [ ] T026 [P] [US2] E2E test for `evault apply` dry-run→confirm→write flow in `tests/e2e/apply_cli_test.go`
+- [X] T025 [P] [US2] Integration test for apply plan generation and backup behavior in `tests/integration/apply_plan_test.go`
+- [X] T026 [P] [US2] E2E test for `evault apply` dry-run→confirm→write flow in `tests/e2e/apply_cli_test.go`
 
 ### Implementation for User Story 2
 
-- [ ] T027 [P] [US2] Implement apply plan builder deriving actions from scan report in `src/core/writer/plan.go`
-- [ ] T028 [P] [US2] Implement backup and restore helpers with deterministic naming in `src/core/writer/backup.go`
-- [ ] T029 [P] [US2] Implement apply executor honoring dry-run/confirmation in `src/core/writer/executor.go`
-- [ ] T030 [US2] Implement Cobra command `apply` with prompts and safety flags in `src/cli/commands/apply.go`
-- [ ] T031 [P] [US2] Integrate apply/create guidance into TUI flow reusing commands in `src/cli/tui/apply.go`
+- [X] T027 [P] [US2] Implement apply plan builder deriving actions from scan report in `src/core/writer/plan.go`
+- [X] T028 [P] [US2] Implement backup and restore helpers with deterministic naming in `src/core/writer/backup.go`
+- [X] T029 [P] [US2] Implement apply executor honoring dry-run/confirmation in `src/core/writer/executor.go`
+- [X] T030 [US2] Implement Cobra command `apply` with prompts and safety flags in `src/cli/commands/apply.go`
+- [X] T031 [P] [US2] Integrate apply/create guidance into TUI flow reusing commands in `src/cli/tui/apply.go`
 
 **Checkpoint**: User Story 2 independently testable; safe create flow operational
 

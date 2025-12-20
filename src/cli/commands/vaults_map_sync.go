@@ -15,19 +15,40 @@ import (
 	"evault/src/models"
 )
 
+func bindAuthFlags(cmd *cobra.Command) {
+	cmd.Flags().Bool("cli-auth", true, "Use Azure CLI auth (default)")
+	cmd.Flags().String("tenant-id", "", "Azure Tenant ID")
+	cmd.Flags().String("subscription-id", "", "Azure Subscription ID")
+	cmd.Flags().String("client-id", "", "Azure Client ID")
+	cmd.Flags().String("client-secret", "", "Azure Client Secret")
+}
+
+func authConfig(cmd *cobra.Command) provider.AuthConfig {
+	cliAuth, _ := cmd.Flags().GetBool("cli-auth")
+	tenant, _ := cmd.Flags().GetString("tenant-id")
+	subscription, _ := cmd.Flags().GetString("subscription-id")
+	clientID, _ := cmd.Flags().GetString("client-id")
+	clientSecret, _ := cmd.Flags().GetString("client-secret")
+	return provider.AuthConfig{UseCLI: cliAuth, TenantID: tenant, SubscriptionID: subscription, ClientID: clientID, ClientSecret: clientSecret}
+}
+
 func init() {
 	rootCmd.AddCommand(vaultsCmd)
 	rootCmd.AddCommand(mapCmd)
 	rootCmd.AddCommand(syncCmd)
 
+	bindAuthFlags(vaultsCmd)
+
 	mapCmd.Flags().String("vault", "", "Vault name to search")
 	mapCmd.Flags().String("query", "", "Config key to map")
 	mapCmd.Flags().Float64("threshold", 0.5, "Suggestion score threshold")
 	mapCmd.Flags().Bool("output-json", false, "Print suggestions as JSON")
+	bindAuthFlags(mapCmd)
 
 	syncCmd.Flags().String("vault", "", "Vault name to fetch from")
 	syncCmd.Flags().String("secret", "", "Secret name to fetch")
 	syncCmd.Flags().Bool("output-json", false, "Print fetched secret metadata as JSON")
+	bindAuthFlags(syncCmd)
 }
 
 var vaultsCmd = &cobra.Command{
@@ -36,8 +57,10 @@ var vaultsCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		prov := provider.NewAzureProvider()
+		auth := authConfig(cmd)
+		prov := provider.NewAzureProvider(auth)
 		vaults, err := prov.ListVaults(ctx)
+
 		if err != nil {
 			return err
 		}
@@ -60,8 +83,10 @@ var mapCmd = &cobra.Command{
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		prov := provider.NewAzureProvider()
+		auth := authConfig(cmd)
+		prov := provider.NewAzureProvider(auth)
 		suggestions, err := prov.SearchSecrets(ctx, vault, query, threshold)
+
 		if err != nil {
 			return err
 		}
@@ -97,7 +122,8 @@ var syncCmd = &cobra.Command{
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		prov := provider.NewAzureProvider()
+		auth := authConfig(cmd)
+		prov := provider.NewAzureProvider(auth)
 		val, err := prov.FetchSecret(ctx, vault, secret)
 		if err != nil {
 			return err

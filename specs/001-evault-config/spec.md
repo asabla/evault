@@ -25,9 +25,10 @@ Secrets integration (Azure Key Vault):
 Why: reduce onboarding time, prevent configuration drift and misconfiguration incidents, standardize configuration hygiene across teams, and streamline secure secret propagation into local developer configs while minimizing secret exposure risk. The design must keep secret-provider integration modular so additional providers can be added later without changing core scanning/diff logic."
 
 ## Clarifications
-
 ### Session 2025-12-20
-- Q: Where should secret mapping metadata be persisted? 	 A: Store in a repo-local tracked file so teams share approved mappings.
+- Q: Where should secret mapping metadata be persisted?	 A: Store in a repo-local tracked file so teams share approved mappings.
+- Q: How should write errors be handled during remediation flows?	 A: Fail fast on first write error and roll back partial changes.
+
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -99,6 +100,7 @@ A developer connects to Azure Key Vault using the default CLI auth (or optional 
 - **FR-010**: Maintain a pluggable secret-provider interface so additional providers can be added without changing scanning/diff logic.
 - **FR-011**: Provide deterministic outputs and clear guidance/errors for read-only paths or failed writes.
 - **FR-012**: Include dry-run and backup options for any operation that writes to disk.
+- **FR-013**: On write errors during remediation, fail fast, roll back any partial changes, and report the failure clearly.
 
 ### Key Entities
 

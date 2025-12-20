@@ -17,7 +17,7 @@ Implement evault as a cross-platform single-binary Go CLI with an optional TUI l
   the iteration process.
 -->
 
-**Language/Version**: Go 1.22 (cross-platform single binary)  
+**Language/Version**: Go 1.24 (cross-platform single binary)  
 **Primary Dependencies**: Cobra (CLI), Bubble Tea (TUI wrapper), Viper or custom config loader, Azure SDK for Go (Key Vault), go-fuzzyfinder or custom matcher  
 **Storage**: Repo-local tracked metadata file for mappings; local filesystem for configs; no secret storage  
 **Testing**: Go test with unit/integration/E2E suites; testify/gomega for assertions; gomock for providers; golden files for reports  

@@ -135,7 +135,7 @@ var syncCmd = &cobra.Command{
 			data, _ := json.MarshalIndent(map[string]string{"vault": vault, "secret": secret, "value": "***"}, "", "  ")
 			fmt.Println(string(data))
 		} else {
-			fmt.Fprintf(os.Stdout, "fetched %s/%s => %s\n", vault, secret, val)
+			fmt.Fprintf(os.Stdout, "fetched %s/%s\n", vault, secret)
 		}
 		_ = val
 		return nil

@@ -9,7 +9,7 @@ import (
 func TestSecretSyncCLI(t *testing.T) {
 	t.Skip("requires Azure credentials and live vault")
 
-	cmd := exec.Command("go", "run", "../../src/cli", "sync", "--vault", "mock-vault", "--secret", "api-key", "--output-json")
+	cmd := exec.Command("go", "run", "../../src/cli", "sync", "--vault", "example-vault", "--secret", "api-key", "--output-json")
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {

@@ -33,6 +33,7 @@ go.work.sum
 
 # Additional ignores
 vendor/
+bin/
 .DS_Store
 Thumbs.db
 *.tmp

@@ -26,11 +26,11 @@ description: "Task list for evault config hygiene tool"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Establish Go module and dependencies (cobra, bubbletea, viper/custom loader, azure sdk, testify, gomock) in `go.mod`
-- [ ] T002 Create project layout per plan (src/cli, src/core/*, src/models, tests/{unit,integration,e2e,fixtures})
-- [ ] T003 [P] Add baseline tooling configs (lint/vet/format scripts) in `Makefile` and `scripts/`
-- [ ] T004 [P] Bootstrap CLI entrypoint wiring root command in `src/cli/main.go`
-- [ ] T005 [P] Add shared logging/redaction config defaults in `src/core/state/config.go`
+- [X] T001 Establish Go module and dependencies (cobra, bubbletea, viper/custom loader, azure sdk, testify, gomock) in `go.mod`
+- [X] T002 Create project layout per plan (src/cli, src/core/*, src/models, tests/{unit,integration,e2e,fixtures})
+- [X] T003 [P] Add baseline tooling configs (lint/vet/format scripts) in `Makefile` and `scripts/`
+- [X] T004 [P] Bootstrap CLI entrypoint wiring root command in `src/cli/main.go`
+- [X] T005 [P] Add shared logging/redaction config defaults in `src/core/state/config.go`
 
 ---
 

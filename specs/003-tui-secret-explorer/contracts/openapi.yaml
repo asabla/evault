@@ -1,0 +1,234 @@
+openapi: 3.0.0
+info:
+  title: evault CLI/TUI Contracts (Secret Explorer)
+  version: 0.1.0
+paths:
+  /tui:
+    post:
+      summary: Launch TUI in a specified mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode:
+                  type: string
+                  enum: [local, remote]
+                  description: Initial TUI mode
+                root:
+                  type: string
+                  description: Root directory for local mode discovery
+                provider:
+                  type: string
+                  description: Provider selection (explicit); if omitted, auto-selection applies
+                vaultScope:
+                  type: string
+                  description: Vault name or special 'all'
+              required: [mode]
+      responses:
+        '200':
+          description: TUI session started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TUISession'
+
+  /providers:
+    get:
+      summary: List detected secret providers
+      responses:
+        '200':
+          description: Provider list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProviderDescriptor'
+
+  /vaults:
+    get:
+      summary: List accessible vaults for chosen provider
+      parameters:
+        - in: query
+          name: provider
+          schema: { type: string }
+      responses:
+        '200':
+          description: Vault list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VaultDescriptor'
+
+  /secrets/search:
+    post:
+      summary: Search secrets/keys in one vault or across vaults
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                provider:
+                  type: string
+                  description: Provider selection (explicit); if omitted, auto-selection applies
+                vault:
+                  type: string
+                  description: Vault name, or special 'all'
+                query:
+                  type: string
+                threshold:
+                  type: number
+              required: [vault, query]
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SecretSuggestion'
+
+  /local/config-files:
+    get:
+      summary: Discover supported local configuration files under root
+      parameters:
+        - in: query
+          name: root
+          schema: { type: string }
+      responses:
+        '200':
+          description: Discovered files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LocalConfigFile'
+
+  /local/keys:
+    post:
+      summary: Extract keys from a local config file (safe metadata only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                path:
+                  type: string
+                format:
+                  type: string
+                  enum: [env, json, yaml]
+              required: [path, format]
+      responses:
+        '200':
+          description: Extracted keys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LocalKey'
+
+components:
+  schemas:
+    TUISession:
+      type: object
+      properties:
+        started:
+          type: boolean
+        mode:
+          type: string
+        message:
+          type: string
+
+    ProviderDescriptor:
+      type: object
+      properties:
+        providerId:
+          type: string
+        displayName:
+          type: string
+        available:
+          type: boolean
+        reason:
+          type: string
+          nullable: true
+        warnings:
+          type: array
+          items:
+            type: string
+      required: [providerId, displayName, available]
+
+    VaultDescriptor:
+      type: object
+      properties:
+        name:
+          type: string
+        authState:
+          type: string
+        accessible:
+          type: boolean
+        warnings:
+          type: array
+          items:
+            type: string
+
+    SecretSuggestion:
+      type: object
+      properties:
+        configKey:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/RemoteKeyCandidate'
+
+    RemoteKeyCandidate:
+      type: object
+      properties:
+        secretName:
+          type: string
+        vaultName:
+          type: string
+        score:
+          type: number
+        reason:
+          type: string
+
+    LocalConfigFile:
+      type: object
+      properties:
+        path:
+          type: string
+        format:
+          type: string
+          enum: [env, json, yaml, unknown]
+        scope:
+          type: string
+          enum: [real, example, other]
+      required: [path, format]
+
+    LocalKey:
+      type: object
+      properties:
+        key:
+          type: string
+        presence:
+          type: string
+          enum: [example-only, real-only, both]
+        valueState:
+          type: string
+          enum: [empty, placeholder, value]
+        filePath:
+          type: string
+      required: [key, valueState, filePath]

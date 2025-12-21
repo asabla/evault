@@ -1,16 +1,18 @@
 package tui
 
 import (
-	"fmt"
-	"os"
-	"os/exec"
+	"context"
+
+	"evault/src/cli/tui/app"
+	"evault/src/core/provider"
+	"evault/src/models"
 )
 
-// RunApplyTUI launches the CLI apply with defaults to simulate TUI until real UI is built.
+// RunApplyTUI launches the real TUI.
+//
+// For now, apply actions are not exposed; this keeps parity by launching the
+// explorer without enabling any write behavior.
 func RunApplyTUI() error {
-	cmd := exec.Command(os.Args[0], "apply", "--root", ".", "--dry-run", "--output-json")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	fmt.Println("Launching apply TUI (shim over CLI)")
-	return cmd.Run()
+	cfg := models.TUIConfig{Mode: "remote", RootDir: ".", VaultScope: "all", Threshold: 0.5}
+	return app.Run(context.Background(), cfg, provider.NewMockProvider())
 }

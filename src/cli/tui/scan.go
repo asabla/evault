@@ -1,16 +1,15 @@
 package tui
 
 import (
-	"fmt"
-	"os"
-	"os/exec"
+	"context"
+
+	"evault/src/cli/tui/app"
+	"evault/src/core/provider"
+	"evault/src/models"
 )
 
-// RunScanTUI launches the CLI scan with defaults to simulate TUI until real UI is built.
+// RunScanTUI launches the real TUI (local mode).
 func RunScanTUI() error {
-	cmd := exec.Command(os.Args[0], "scan", "--root", ".", "--output", "table")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	fmt.Println("Launching scan TUI (shim over CLI)")
-	return cmd.Run()
+	cfg := models.TUIConfig{Mode: "local", RootDir: ".", VaultScope: "all", Threshold: 0.5}
+	return app.Run(context.Background(), cfg, provider.NewMockProvider())
 }

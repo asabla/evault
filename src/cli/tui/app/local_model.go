@@ -52,6 +52,10 @@ func (lm localModel) Update(ctx context.Context, msg tea.Msg, state LocalModeSta
 			return state, nil
 		}
 		state.Files = t.files
+		sortLocalConfigFiles(state.Files)
+		if state.SelectedFileIndex >= len(state.Files) {
+			state.SelectedFileIndex = 0
+		}
 		state.Status = ""
 		return state, localLoadKeysCmd(ctx, lm, state)
 	case localKeysMsg:
@@ -60,6 +64,7 @@ func (lm localModel) Update(ctx context.Context, msg tea.Msg, state LocalModeSta
 			return state, nil
 		}
 		state.Keys = t.keys
+		sortLocalKeys(state.Keys)
 		state.LastLoadedFilePath = t.filePath
 		state.SelectedKeyIndex = 0
 		state.Status = ""

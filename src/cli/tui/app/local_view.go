@@ -18,7 +18,9 @@ func renderLocalView(state LocalModeState) string {
 
 	b.WriteString("\nfiles:\n")
 	if len(state.Files) == 0 {
-		b.WriteString("  (no config files found)\n")
+		b.WriteString("  (")
+		b.WriteString(localEmptyStateHint(state))
+		b.WriteString(")\n")
 	} else {
 		for i, f := range state.Files {
 			cursor := " "
@@ -32,7 +34,9 @@ func renderLocalView(state LocalModeState) string {
 	b.WriteString("\nkeys:\n")
 	keys := filterLocalKeys(state.Keys, state.Query)
 	if len(keys) == 0 {
-		b.WriteString("  (no keys)\n")
+		b.WriteString("  (")
+		b.WriteString(localEmptyStateHint(state))
+		b.WriteString(")\n")
 	} else {
 		for _, k := range keys {
 			b.WriteString(fmt.Sprintf("  %s presence=%s state=%s\n", k.Key, k.Presence, k.ValueState))

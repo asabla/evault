@@ -7,9 +7,36 @@ import (
 	"evault/src/models"
 )
 
+func TestSortLocalConfigFiles(files []models.LocalConfigFile) {
+	sortLocalConfigFiles(files)
+}
+
+func TestSortLocalKeys(keys []models.LocalKey) {
+	sortLocalKeys(keys)
+}
+
+func TestSortVaultDescriptors(vaults []models.VaultDescriptor) {
+	sortVaultDescriptors(vaults)
+}
+
+func TestSortRemoteKeys(keys []models.RemoteKey) {
+	sortRemoteKeys(keys)
+}
+
+func TestRemoteEmptyStateHint(state RemoteModeState) string {
+	return remoteEmptyStateHint(state)
+}
+
+func TestLocalEmptyStateHint(state LocalModeState) string {
+	return localEmptyStateHint(state)
+}
+
 // TestModel exposes selected model state for unit tests.
 //
 // It intentionally avoids exposing any secret values.
+//
+// Note: Test helpers may be used outside of tests (e.g. smoke mode), but should
+// remain safe and deterministic.
 type TestModel struct {
 	inner model
 }

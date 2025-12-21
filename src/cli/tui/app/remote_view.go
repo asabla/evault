@@ -39,6 +39,6 @@ func renderRemoteView(state RemoteModeState) string {
 		b.WriteString(state.Confirm.View())
 		b.WriteString("\n")
 	}
-	b.WriteString("enter: search  ctrl+n/p: scope  ctrl+e: env  m: map/unmap  tab: switch mode  q: quit\n")
+	b.WriteString("enter: search  ctrl+n/p: scope  ctrl+e: env  m: map/unmap  p: put(EVAULT_TUI_PUT_VALUE)  d: delete  tab: switch mode  q: quit\n")
 	return b.String()
 }

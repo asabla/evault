@@ -63,21 +63,21 @@ description: "Task list for feature implementation"
 
 ### Tests for User Story 1
 
-- [ ] T021 [P] [US1] Add unit tests for remote search filtering behavior in `tests/unit/tui_remote_search_test.go`
-- [ ] T022 [P] [US1] Add unit tests asserting details view does not call `FetchSecret` in `tests/unit/tui_remote_details_safety_test.go`
-- [ ] T023 [P] [US1] Add integration test for local key extraction value-state only in `tests/integration/tui_local_keys_safety_test.go`
-- [ ] T024 [P] [US1] Add E2E test running mock remote search path in `tests/e2e/tui_remote_mock_cli_test.go` (uses `--smoke` / non-interactive hooks)
+- [X] T021 [P] [US1] Add unit tests for remote search filtering behavior in `tests/unit/tui_remote_search_test.go`
+- [X] T022 [P] [US1] Add unit tests asserting details view does not call `FetchSecret` in `tests/unit/tui_remote_details_safety_test.go`
+- [X] T023 [P] [US1] Add integration test for local key extraction value-state only in `tests/integration/tui_local_keys_safety_test.go`
+- [X] T024 [P] [US1] Add E2E test running mock remote search path in `tests/e2e/tui_remote_mock_cli_test.go` (uses `--smoke` / non-interactive hooks)
 
 ### Implementation for User Story 1
 
-- [ ] T025 [US1] Wire `tui` command to provider selection and app config in `src/cli/commands/tui.go` (reuse `selectSecretProvider` for `--provider`)
-- [ ] T026 [P] [US1] Implement remote search command handler in `src/cli/tui/app/remote_actions.go` (invoke `provider.SearchSecrets` via aggregator)
-- [ ] T027 [P] [US1] Implement remote results list rendering in `src/cli/tui/app/remote_view.go` (deterministic ordering, empty state)
-- [ ] T028 [US1] Implement remote details panel rendering in `src/cli/tui/app/remote_details_view.go` (no values; show vault/name/score/reason)
-- [ ] T029 [P] [US1] Implement local config file list rendering in `src/cli/tui/app/local_view.go` (paths + format + scope)
-- [ ] T030 [P] [US1] Implement local key list + filtering in `src/cli/tui/app/local_keys_view.go` (show `key`, `presence`, `valueState`, `filePath`)
-- [ ] T031 [US1] Implement cached load behavior (avoid reload on mode switch) in `src/cli/tui/app/model.go`
-- [ ] T032 [US1] Add status/error surfacing for auth/connectivity failures in `src/cli/tui/app/status.go`
+- [X] T025 [US1] Wire `tui` command to provider selection and app config in `src/cli/commands/tui.go` (reuse `selectSecretProvider` for `--provider`)
+- [X] T026 [P] [US1] Implement remote search command handler in `src/cli/tui/app/remote_actions.go` (invoke `provider.SearchSecrets` via aggregator)
+- [X] T027 [P] [US1] Implement remote results list rendering in `src/cli/tui/app/remote_view.go` (deterministic ordering, empty state)
+- [X] T028 [US1] Implement remote details panel rendering in `src/cli/tui/app/remote_details_view.go` (no values; show vault/name/score/reason)
+- [X] T029 [P] [US1] Implement local config file list rendering in `src/cli/tui/app/local_view.go` (paths + format + scope)
+- [X] T030 [P] [US1] Implement local key list + filtering in `src/cli/tui/app/local_view.go` (show `key`, `presence`, `valueState`, `filePath`)
+- [X] T031 [US1] Implement cached load behavior (avoid reload on mode switch) in `src/cli/tui/app/model.go`
+- [X] T032 [US1] Add status/error surfacing for auth/connectivity failures in `src/cli/tui/app/status.go`
 
 **Checkpoint**: User Story 1 is fully functional and testable independently.
 

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 
@@ -13,7 +14,7 @@ import (
 type localModel struct{}
 
 func newLocalState(root string) LocalModeState {
-	st := LocalModeState{RootDir: root, SelectedFileIndex: 0}
+	st := LocalModeState{RootDir: root, SelectedFileIndex: 0, SelectedKeyIndex: 0}
 	if st.RootDir == "" {
 		st.RootDir = "."
 	}
@@ -42,11 +43,57 @@ func (localModel) loadKeys(ctx context.Context, file models.LocalConfigFile, sta
 	return state, nil
 }
 
-func (localModel) Update(msg tea.Msg, state LocalModeState) (LocalModeState, tea.Cmd) {
-	_ = msg
+func (lm localModel) Update(ctx context.Context, msg tea.Msg, state LocalModeState) (LocalModeState, tea.Cmd) {
+	switch t := msg.(type) {
+	case localFilesMsg:
+		state.Initialized = true
+		if t.err != nil {
+			state.Status = sanitizeStatus(t.err)
+			return state, nil
+		}
+		state.Files = t.files
+		state.Status = ""
+		return state, localLoadKeysCmd(ctx, lm, state)
+	case localKeysMsg:
+		if t.err != nil {
+			state.Status = sanitizeStatus(t.err)
+			return state, nil
+		}
+		state.Keys = t.keys
+		state.LastLoadedFilePath = t.filePath
+		state.SelectedKeyIndex = 0
+		state.Status = ""
+		return state, nil
+	case tea.KeyMsg:
+		switch t.String() {
+		case "up", "k":
+			if state.SelectedFileIndex > 0 {
+				state.SelectedFileIndex--
+				return state, localLoadKeysCmd(ctx, lm, state)
+			}
+			return state, nil
+		case "down", "j":
+			if state.SelectedFileIndex < len(state.Files)-1 {
+				state.SelectedFileIndex++
+				return state, localLoadKeysCmd(ctx, lm, state)
+			}
+			return state, nil
+		case "backspace":
+			if len(state.Query) > 0 {
+				state.Query = state.Query[:len(state.Query)-1]
+			}
+			return state, nil
+		}
+
+		if t.Type == tea.KeyRunes {
+			state.Query += string(t.Runes)
+			state.Query = strings.TrimSpace(state.Query)
+			return state, nil
+		}
+	}
 	return state, nil
 }
 
 func (localModel) View(state LocalModeState) string {
-	return renderLocalScaffold(state)
+	return renderLocalView(state)
 }

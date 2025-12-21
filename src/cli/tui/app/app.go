@@ -12,11 +12,19 @@ import (
 // Run launches the TUI application.
 func Run(ctx context.Context, cfg models.TUIConfig, prov provider.SecretProvider) error {
 	if cfg.Smoke {
-		// CI-friendly no-op for now; Phase 2+ will add test hooks.
+		m := TestNewModel(cfg, prov)
+		if cfg.Mode == "remote" {
+			m.TestSetRemoteQuery("API_KEY")
+			if err := m.TestRunRemoteSearch(ctx); err != nil {
+				return err
+			}
+		}
+		// Print a small, safe summary for CI/E2E.
+		println(m.View())
 		return nil
 	}
 
-	program := tea.NewProgram(newModel(cfg, prov), tea.WithContext(ctx), tea.WithAltScreen())
+	program := tea.NewProgram(newModel(ctx, cfg, prov), tea.WithContext(ctx), tea.WithAltScreen())
 	_, err := program.Run()
 	return err
 }

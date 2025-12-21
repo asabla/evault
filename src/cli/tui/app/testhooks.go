@@ -1,6 +1,8 @@
 package app
 
 import (
+	"context"
+
 	"evault/src/core/provider"
 	"evault/src/models"
 )
@@ -14,7 +16,7 @@ type TestModel struct {
 
 // TestNewModel constructs a model for unit tests.
 func TestNewModel(cfg models.TUIConfig, prov provider.SecretProvider) TestModel {
-	m := newModel(cfg, prov).(model)
+	m := newModel(context.Background(), cfg, prov).(model)
 	return TestModel{inner: m}
 }
 
@@ -52,6 +54,26 @@ func (m *TestModel) TestSetRemoteQuery(q string) {
 
 func (m TestModel) TestRemoteQuery() string {
 	return m.inner.state.Remote.Query
+}
+
+func (m *TestModel) TestSetRemoteThreshold(threshold float64) {
+	m.inner.state.Remote.Threshold = threshold
+}
+
+func (m *TestModel) TestSetRemoteVaultScope(scope string) {
+	m.inner.state.Remote.VaultScope = scope
+}
+
+func (m TestModel) TestRemoteResults() []models.RemoteKey {
+	out := make([]models.RemoteKey, len(m.inner.state.Remote.Results))
+	copy(out, m.inner.state.Remote.Results)
+	return out
+}
+
+func (m *TestModel) TestRunRemoteSearch(ctx context.Context) error {
+	st, err := m.inner.remote.Search(ctx, m.inner.provider, m.inner.state.Remote)
+	m.inner.state.Remote = st
+	return err
 }
 
 func (m *TestModel) TestSetLocalQuery(q string) {

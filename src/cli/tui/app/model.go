@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"fmt"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -10,6 +11,7 @@ import (
 )
 
 type model struct {
+	ctx      context.Context
 	cfg      models.TUIConfig
 	keys     KeyMap
 	styles   Styles
@@ -20,7 +22,7 @@ type model struct {
 	remote remoteModel
 }
 
-func newModel(cfg models.TUIConfig, prov provider.SecretProvider) tea.Model {
+func newModel(ctx context.Context, cfg models.TUIConfig, prov provider.SecretProvider) tea.Model {
 	normalized := cfg
 	if normalized.Mode == "" {
 		normalized.Mode = "remote"
@@ -43,6 +45,7 @@ func newModel(cfg models.TUIConfig, prov provider.SecretProvider) tea.Model {
 	}
 
 	return model{
+		ctx:      ctx,
 		cfg:      normalized,
 		keys:     DefaultKeyMap(),
 		styles:   DefaultStyles(),
@@ -56,7 +59,14 @@ func newModel(cfg models.TUIConfig, prov provider.SecretProvider) tea.Model {
 }
 
 func (m model) Init() tea.Cmd {
-	return nil
+	switch m.state.ActiveMode {
+	case ModeLocal:
+		return localInitCmd(m.ctx, m.local, m.state.Local)
+	case ModeRemote:
+		return remoteInitCmd(m.ctx, m.remote, m.provider, m.state.Remote)
+	default:
+		return nil
+	}
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -68,8 +78,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if t.String() == "tab" {
 			if m.state.ActiveMode == ModeRemote {
 				m.state.ActiveMode = ModeLocal
-			} else {
-				m.state.ActiveMode = ModeRemote
+				if !m.state.Local.Initialized {
+					return m, localInitCmd(m.ctx, m.local, m.state.Local)
+				}
+				return m, localLoadKeysCmd(m.ctx, m.local, m.state.Local)
+			}
+			m.state.ActiveMode = ModeRemote
+			if !m.state.Remote.Initialized {
+				return m, remoteInitCmd(m.ctx, m.remote, m.provider, m.state.Remote)
 			}
 			return m, nil
 		}
@@ -77,11 +93,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	switch m.state.ActiveMode {
 	case ModeLocal:
-		st, cmd := m.local.Update(msg, m.state.Local)
+		st, cmd := m.local.Update(m.ctx, msg, m.state.Local)
 		m.state.Local = st
 		return m, cmd
 	case ModeRemote:
-		st, cmd := m.remote.Update(msg, m.state.Remote)
+		st, cmd := m.remote.Update(m.ctx, m.provider, msg, m.state.Remote)
 		m.state.Remote = st
 		return m, cmd
 	default:

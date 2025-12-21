@@ -7,6 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 
 	"evault/src/core/provider"
+	"evault/src/core/state"
 	"evault/src/models"
 )
 
@@ -44,7 +45,8 @@ func newModel(ctx context.Context, cfg models.TUIConfig, prov provider.SecretPro
 		active = ModeRemote
 	}
 
-	return model{
+	envs, envErr := state.LoadEnvironments(normalized.RootDir)
+	m := model{
 		ctx:      ctx,
 		cfg:      normalized,
 		keys:     DefaultKeyMap(),
@@ -53,9 +55,13 @@ func newModel(ctx context.Context, cfg models.TUIConfig, prov provider.SecretPro
 		state: ViewState{
 			ActiveMode: active,
 			Local:      newLocalState(normalized.RootDir),
-			Remote:     newRemoteState(normalized.Provider, normalized.VaultScope, normalized.Threshold),
+			Remote:     newRemoteState(normalized.Provider, normalized.VaultScope, normalized.Threshold, envs),
 		},
 	}
+	if envErr != nil {
+		m.state.Remote.Status = sanitizeStatus(envErr)
+	}
+	return m
 }
 
 func (m model) Init() tea.Cmd {

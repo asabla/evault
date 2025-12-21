@@ -29,16 +29,20 @@ type LocalModeState struct {
 }
 
 type RemoteModeState struct {
-	Initialized         bool
-	Provider            string
-	VaultScope          string
-	Vaults              []models.VaultDescriptor
-	SelectedVaultIndex  int
-	Query               string
-	Results             []models.RemoteKey
-	LastResults         []models.RemoteKey
-	LastSearchQuery     string
-	SelectedResultIndex int
-	Threshold           float64
-	Status              string
+	Initialized bool
+	Provider    string
+
+	VaultScope             string
+	Vaults                 []models.VaultDescriptor
+	SelectedVaultIndex     int
+	LastSelectedVaultIndex int
+	Query                  string
+	Results                []models.RemoteKey
+	LastResults            []models.RemoteKey
+	LastSearchQuery        string
+	SelectedResultIndex    int
+	Threshold              float64
+	Status                 string
+	Environments           []string
+	SelectedEnvironmentIdx int
 }

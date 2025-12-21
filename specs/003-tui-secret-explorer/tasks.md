@@ -91,18 +91,18 @@ description: "Task list for feature implementation"
 
 ### Tests for User Story 2
 
-- [ ] T033 [P] [US2] Add unit tests for vault scope switching and selection persistence in `tests/unit/tui_remote_scope_test.go`
-- [ ] T034 [P] [US2] Add integration test for `all` scope aggregation attribution in `tests/integration/tui_remote_all_scope_test.go`
-- [ ] T035 [P] [US2] Add unit tests for environment filter visibility rules in `tests/unit/tui_environment_filter_test.go`
+- [X] T033 [P] [US2] Add unit tests for vault scope switching and selection persistence in `tests/unit/tui_remote_scope_test.go`
+- [X] T034 [P] [US2] Add integration test for `all` scope aggregation attribution in `tests/integration/tui_remote_all_scope_test.go`
+- [X] T035 [P] [US2] Add unit tests for environment filter visibility rules in `tests/unit/tui_environment_filter_test.go`
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] Add vault scope selector UI and keybinds in `src/cli/tui/app/remote_scope_view.go`
-- [ ] T037 [US2] Implement `all` vault scope search in `src/core/provider/aggregate.go` (fan-out deterministic merge)
-- [ ] T038 [US2] Display vault attribution consistently for aggregated results in `src/cli/tui/app/remote_view.go`
-- [ ] T039 [P] [US2] Add environments config loader in `src/core/state/environments.go` (read optional `.evault/environments.json` under root)
-- [ ] T040 [P] [US2] Add environment filter state + UI (hidden when no envs) in `src/cli/tui/app/environment_filter.go`
-- [ ] T041 [US2] Apply environment filter to mapping-aware views in `src/cli/tui/app/remote_model.go` (no-op until mappings introduce env context)
+- [X] T036 [US2] Add vault scope selector UI and keybinds in `src/cli/tui/app/remote_scope_view.go`
+- [X] T037 [US2] Implement `all` vault scope search in `src/core/provider/aggregate.go` (fan-out deterministic merge)
+- [X] T038 [US2] Display vault attribution consistently for aggregated results in `src/cli/tui/app/remote_view.go`
+- [X] T039 [P] [US2] Add environments config loader in `src/core/state/environments.go` (read optional `.evault/environments.json` under root)
+- [X] T040 [P] [US2] Add environment filter state + UI (hidden when no envs) in `src/cli/tui/app/environment_filter.go`
+- [X] T041 [US2] Apply environment filter to mapping-aware views in `src/cli/tui/app/remote_model.go` (no-op until mappings introduce env context)
 
 **Checkpoint**: Vault and environment exploration works and remains deterministic.
 

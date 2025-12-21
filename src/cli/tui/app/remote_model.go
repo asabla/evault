@@ -11,10 +11,22 @@ import (
 
 type remoteModel struct{}
 
-func newRemoteState(providerID string, scope string, threshold float64) RemoteModeState {
-	st := RemoteModeState{Provider: providerID, VaultScope: scope, Threshold: threshold, SelectedVaultIndex: 0, SelectedResultIndex: 0}
+func newRemoteState(providerID string, scope string, threshold float64, environments []string) RemoteModeState {
+	st := RemoteModeState{
+		Provider:               providerID,
+		VaultScope:             scope,
+		Threshold:              threshold,
+		SelectedVaultIndex:     0,
+		LastSelectedVaultIndex: 0,
+		SelectedResultIndex:    0,
+		Environments:           environments,
+		SelectedEnvironmentIdx: -1,
+	}
 	if st.VaultScope == "" {
 		st.VaultScope = "all"
+	}
+	if st.VaultScope == "all" {
+		st.SelectedVaultIndex = -1
 	}
 	if st.Threshold <= 0 {
 		st.Threshold = 0.5
@@ -32,6 +44,25 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 		}
 		state.Vaults = t.vaults
 		state.Status = ""
+
+		if state.VaultScope == "all" {
+			state.SelectedVaultIndex = -1
+			return state, nil
+		}
+
+		for idx, v := range state.Vaults {
+			if v.Name == state.VaultScope {
+				state.SelectedVaultIndex = idx
+				state.LastSelectedVaultIndex = idx
+				return state, nil
+			}
+		}
+
+		if len(state.Vaults) > 0 {
+			state.SelectedVaultIndex = 0
+			state.LastSelectedVaultIndex = 0
+			state.VaultScope = state.Vaults[0].Name
+		}
 		return state, nil
 	case remoteSearchMsg:
 		if t.err != nil {
@@ -46,6 +77,18 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 		return state, nil
 	case tea.KeyMsg:
 		switch t.String() {
+		case "ctrl+n":
+			state = nextScope(state)
+			state.Status = ""
+			return state, nil
+		case "ctrl+p":
+			state = prevScope(state)
+			state.Status = ""
+			return state, nil
+		case "ctrl+e":
+			state = nextEnvironment(state)
+			state.Status = ""
+			return state, nil
 		case "enter":
 			state.Status = "searching..."
 			return state, remoteSearchCmd(ctx, rm, prov, state)
@@ -79,6 +122,9 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 }
 
 func (remoteModel) Search(ctx context.Context, prov provider.SecretProvider, state RemoteModeState) (RemoteModeState, error) {
+	// Environment filtering is currently a no-op until mappings introduce
+	// environment-aware context; we still carry the selected environment so the UI
+	// can include it and future features can apply it.
 	results, err := provider.AggregateSearch(ctx, prov, state.VaultScope, state.Query, state.Threshold)
 	if err != nil {
 		state.Status = err.Error()

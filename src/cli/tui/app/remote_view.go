@@ -8,7 +8,13 @@ import (
 func renderRemoteView(state RemoteModeState) string {
 	var b strings.Builder
 	b.WriteString("remote mode\n")
-	b.WriteString(fmt.Sprintf("scope: %s threshold: %.2f\n", state.VaultScope, state.Threshold))
+	b.WriteString(renderRemoteScopeLine(state))
+	b.WriteString(fmt.Sprintf(" threshold: %.2f\n", state.Threshold))
+	envLine := renderEnvironmentLine(state)
+	if envLine != "" {
+		b.WriteString(envLine)
+		b.WriteString("\n")
+	}
 	b.WriteString(fmt.Sprintf("query: %s\n", state.Query))
 	if state.Status != "" {
 		b.WriteString(fmt.Sprintf("status: %s\n", state.Status))
@@ -29,6 +35,6 @@ func renderRemoteView(state RemoteModeState) string {
 	b.WriteString("\n")
 	b.WriteString(renderRemoteDetailsView(state))
 	b.WriteString("\n")
-	b.WriteString("enter: search  tab: switch mode  q: quit\n")
+	b.WriteString("enter: search  ctrl+n/p: scope  ctrl+e: env  tab: switch mode  q: quit\n")
 	return b.String()
 }

@@ -24,6 +24,8 @@
 ## Active Technologies
 - Go 1.24 + Cobra (CLI), existing Azure SDK dependencies, HashiCorp Vault Go API client (for Vault integration) (002-vault-provider-selection)
 - Repo-local mapping metadata store (no secret values); local filesystem for config files and backups (002-vault-provider-selection)
+- Go 1.24 (`go.mod`) + Cobra (CLI), stdlib; providers: Azure SDK + HashiCorp Vault client (`go.mod`) (003-tui-secret-explorer)
+- Local filesystem (config files + mapping metadata store); remote providers via `src/core/provider` (003-tui-secret-explorer)
 
 ## Recent Changes
 - 002-vault-provider-selection: Added Go 1.24 + Cobra (CLI), existing Azure SDK dependencies, HashiCorp Vault Go API client (for Vault integration)

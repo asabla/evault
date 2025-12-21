@@ -17,21 +17,28 @@ type ViewState struct {
 }
 
 type LocalModeState struct {
-	RootDir           string
-	Files             []models.LocalConfigFile
-	SelectedFileIndex int
-	Keys              []models.LocalKey
-	Query             string
-	Status            string
+	Initialized        bool
+	RootDir            string
+	Files              []models.LocalConfigFile
+	SelectedFileIndex  int
+	Keys               []models.LocalKey
+	SelectedKeyIndex   int
+	Query              string
+	Status             string
+	LastLoadedFilePath string
 }
 
 type RemoteModeState struct {
-	Provider           string
-	VaultScope         string
-	Vaults             []models.VaultDescriptor
-	SelectedVaultIndex int
-	Query              string
-	Results            []models.RemoteKey
-	Threshold          float64
-	Status             string
+	Initialized         bool
+	Provider            string
+	VaultScope          string
+	Vaults              []models.VaultDescriptor
+	SelectedVaultIndex  int
+	Query               string
+	Results             []models.RemoteKey
+	LastResults         []models.RemoteKey
+	LastSearchQuery     string
+	SelectedResultIndex int
+	Threshold           float64
+	Status              string
 }

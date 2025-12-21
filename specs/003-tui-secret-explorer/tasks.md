@@ -116,21 +116,21 @@ description: "Task list for feature implementation"
 
 ### Tests for User Story 3
 
-- [ ] T042 [P] [US3] Add unit tests for confirmation modal state machine in `tests/unit/tui_confirm_modal_test.go`
-- [ ] T043 [P] [US3] Add integration test for mapping store updates via TUI actions in `tests/integration/tui_mapping_actions_test.go`
-- [ ] T044 [P] [US3] Add unit tests ensuring write actions are disabled unless explicitly enabled in `tests/unit/tui_writes_disabled_test.go`
+- [X] T042 [P] [US3] Add unit tests for confirmation modal state machine in `tests/unit/tui_confirm_modal_test.go`
+- [X] T043 [P] [US3] Add integration test for mapping store updates via TUI actions in `tests/integration/tui_mapping_actions_test.go`
+- [X] T044 [P] [US3] Add unit tests ensuring write actions are disabled unless explicitly enabled in `tests/unit/tui_writes_disabled_test.go`
 
 ### Implementation for User Story 3
 
-- [ ] T045 [US3] Add write-enable guard flag to CLI `tui` command in `src/cli/commands/tui.go` (`--enable-writes`, default false)
-- [ ] T046 [US3] Add confirmation modal component in `src/cli/tui/app/confirm_modal.go` (explicit Yes/No)
-- [ ] T047 [US3] Add mapping load/save plumbing in `src/cli/tui/app/mappings.go` (uses `src/core/state/store.go` with a configurable path)
-- [ ] T048 [P] [US3] Add map/unmap actions for selected remote key in `src/cli/tui/app/remote_mapping_actions.go` (no secret values stored)
-- [ ] T049 [US3] Show mapping status in remote details panel in `src/cli/tui/app/remote_details_view.go`
-- [ ] T050 [US3] Define optional write-capable provider interface in `src/core/provider/writer.go` (e.g. `SecretWriter` with `PutSecret` and `DeleteSecret`)
-- [ ] T051 [P] [US3] Implement `SecretWriter` for mock provider in `src/core/provider/mock_writer.go` (in-memory only; deterministic)
-- [ ] T052 [P] [US3] Implement `SecretWriter` for Azure provider in `src/core/provider/azure_writer.go` (use Key Vault set/delete APIs; respect context)
-- [ ] T053 [P] [US3] Implement `SecretWriter` for Vault provider in `src/core/provider/vault_writer.go` (KV v2 put/delete; respect mount version)
+- [X] T045 [US3] Add write-enable guard flag to CLI `tui` command in `src/cli/commands/tui.go` (`--enable-writes`, default false)
+- [X] T046 [US3] Add confirmation modal component in `src/cli/tui/app/confirm_modal.go` (explicit Yes/No)
+- [X] T047 [US3] Add mapping load/save plumbing in `src/cli/tui/app/mappings.go` (uses `src/core/state/store.go` with a configurable path)
+- [X] T048 [P] [US3] Add map/unmap actions for selected remote key in `src/cli/tui/app/remote_mapping_actions.go` (no secret values stored)
+- [X] T049 [US3] Show mapping status in remote details panel in `src/cli/tui/app/remote_details_view.go`
+- [X] T050 [US3] Define optional write-capable provider interface in `src/core/provider/writer.go` (e.g. `SecretWriter` with `PutSecret` and `DeleteSecret`)
+- [X] T051 [P] [US3] Implement `SecretWriter` for mock provider in `src/core/provider/mock_writer.go` (in-memory only; deterministic)
+- [X] T052 [P] [US3] Implement `SecretWriter` for Azure provider in `src/core/provider/azure_writer.go` (use Key Vault set/delete APIs; respect context)
+- [X] T053 [P] [US3] Implement `SecretWriter` for Vault provider in `src/core/provider/vault_writer.go` (KV v2 put/delete; respect mount version)
 - [ ] T054 [US3] Add TUI write actions (create/update/delete) guarded by `--enable-writes` and confirmation in `src/cli/tui/app/remote_write_actions.go`
 - [ ] T055 [US3] Ensure all write errors are surfaced without corrupting UI state in `src/cli/tui/app/status.go`
 

@@ -2,11 +2,13 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 
 	"evault/src/core/provider"
+	"evault/src/models"
 )
 
 type remoteModel struct{}
@@ -21,6 +23,8 @@ func newRemoteState(providerID string, scope string, threshold float64, environm
 		SelectedResultIndex:    0,
 		Environments:           environments,
 		SelectedEnvironmentIdx: -1,
+		Mappings:               make(map[string]models.SecretMapping),
+		Confirm:                NewConfirmModal(),
 	}
 	if st.VaultScope == "" {
 		st.VaultScope = "all"
@@ -76,6 +80,50 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 		state.Status = ""
 		return state, nil
 	case tea.KeyMsg:
+		if state.Confirm.Visible {
+			updated, result := state.Confirm.Update(t)
+			state.Confirm = updated
+			if result == nil {
+				return state, nil
+			}
+			if !result.Confirmed {
+				state.PendingAction = remotePendingAction{}
+				return state, nil
+			}
+
+			switch state.PendingAction.kind {
+			case remoteActionKindMap:
+				next, err := mapSelectedKey(state)
+				if err != nil {
+					state.Status = sanitizeStatus(err)
+					state.PendingAction = remotePendingAction{}
+					return state, nil
+				}
+				state = next
+				if err := saveMappings(state.MappingsPath, state.Mappings); err != nil {
+					state.Status = sanitizeStatus(err)
+				} else {
+					state.Status = "mapped"
+				}
+			case remoteActionKindUnmap:
+				configKey, _ := mappingForSelected(state)
+				next, err := deleteMappingByConfigKey(state, configKey)
+				if err != nil {
+					state.Status = sanitizeStatus(err)
+					state.PendingAction = remotePendingAction{}
+					return state, nil
+				}
+				state = next
+				if err := saveMappings(state.MappingsPath, state.Mappings); err != nil {
+					state.Status = sanitizeStatus(err)
+				} else {
+					state.Status = "unmapped"
+				}
+			}
+			state.PendingAction = remotePendingAction{}
+			return state, nil
+		}
+
 		switch t.String() {
 		case "ctrl+n":
 			state = nextScope(state)
@@ -92,6 +140,30 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 		case "enter":
 			state.Status = "searching..."
 			return state, remoteSearchCmd(ctx, rm, prov, state)
+		case "m":
+			if !state.EnableWrites {
+				state.Status = "write actions disabled (use --enable-writes)"
+				return state, nil
+			}
+
+			selected, err := selectedRemoteKey(state)
+			if err != nil {
+				state.Status = sanitizeStatus(err)
+				return state, nil
+			}
+			configKey, mapping := mappingForSelected(state)
+			if configKey == "" {
+				configKey = selected.SecretName
+			}
+			if mapping == nil {
+				state.PendingAction = remotePendingAction{kind: remoteActionKindMap, key: selected}
+				state.Confirm = state.Confirm.Open("map key", fmt.Sprintf("map %s -> %s/%s?", configKey, selected.VaultName, selected.SecretName))
+				return state, nil
+			}
+
+			state.PendingAction = remotePendingAction{kind: remoteActionKindUnmap, key: selected}
+			state.Confirm = state.Confirm.Open("unmap key", fmt.Sprintf("remove mapping for %s?", configKey))
+			return state, nil
 		case "up", "k":
 			if state.SelectedResultIndex > 0 {
 				state.SelectedResultIndex--

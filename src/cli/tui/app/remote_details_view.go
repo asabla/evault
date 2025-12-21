@@ -24,5 +24,14 @@ func renderRemoteDetailsView(state RemoteModeState) string {
 	if selected.Version != "" {
 		b.WriteString(fmt.Sprintf("  version: %s\n", selected.Version))
 	}
+
+	configKey, mapping := mappingForSelected(state)
+	if configKey != "" {
+		if mapping == nil {
+			b.WriteString(fmt.Sprintf("  mapping: (none) for %s\n", configKey))
+		} else {
+			b.WriteString(fmt.Sprintf("  mapping: %s\n", mappingKeyLabel(*mapping)))
+		}
+	}
 	return b.String()
 }

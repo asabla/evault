@@ -64,6 +64,18 @@ func (m *TestModel) TestSetRemoteVaultScope(scope string) {
 	m.inner.state.Remote.VaultScope = scope
 }
 
+func (m TestModel) TestRemoteVaultScope() string {
+	return m.inner.state.Remote.VaultScope
+}
+
+func (m *TestModel) TestSetRemoteVaults(vaults []models.VaultDescriptor) {
+	m.inner.state.Remote.Vaults = vaults
+}
+
+func (m TestModel) TestRemoteSelectedVaultIndex() int {
+	return m.inner.state.Remote.SelectedVaultIndex
+}
+
 func (m TestModel) TestRemoteResults() []models.RemoteKey {
 	out := make([]models.RemoteKey, len(m.inner.state.Remote.Results))
 	copy(out, m.inner.state.Remote.Results)

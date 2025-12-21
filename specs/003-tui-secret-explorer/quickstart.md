@@ -16,10 +16,14 @@ Build:
 
 - `make build`
 
-Run TUI (current state: `src/cli/tui` is a shim today):
+Run TUI:
 
-- `go run ./src/cli/main.go vaults` (remote vault listing via CLI)
-- `go run ./src/cli/main.go scan --root . --output table` (local config scan via CLI)
+- Remote mode (mock provider): `go run ./src/cli/main.go tui --mode remote --provider mock`
+- Local mode: `go run ./src/cli/main.go tui --mode local --root . --provider mock`
+
+Non-interactive smoke run (CI-friendly):
+
+- `go run ./src/cli/main.go tui --provider mock --smoke`
 
 ## Intended TUI modes (spec 003)
 
@@ -38,10 +42,11 @@ Run TUI (current state: `src/cli/tui` is a shim today):
 ## Safety notes
 
 - Secret values must never be displayed by default.
-- Any write/destructive action must be opt-in with confirmation and follow existing dry-run/backup behaviors.
+- Any write/destructive action must be opt-in with `--enable-writes` and explicit confirmation.
+- Write operations need a secret value source. For TUI put/update, set `EVAULT_TUI_PUT_VALUE` before pressing `p`.
 
 ## Tests
 
 - All tests: `go test ./...`
-- Unit only: `go test ./tests/unit ./src/...`
+- Unit only: `go test ./tests/unit -run TestName`
 - E2E only: `go test ./tests/e2e -run TestName`

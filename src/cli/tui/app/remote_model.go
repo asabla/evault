@@ -47,6 +47,8 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 			return state, nil
 		}
 		state.Vaults = t.vaults
+		sortVaultDescriptors(state.Vaults)
+		state.VaultsLoaded = true
 		state.Status = ""
 
 		if state.VaultScope == "all" {
@@ -75,7 +77,8 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 		}
 		state.LastSearchQuery = t.query
 		state.LastResults = t.results
-		state.Results = t.results
+		sortRemoteKeys(state.LastResults)
+		state.Results = append([]models.RemoteKey(nil), state.LastResults...)
 		state.SelectedResultIndex = 0
 		state.Status = ""
 		return state, nil
@@ -154,6 +157,10 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 		case "enter":
 			state.Status = "searching..."
 			return state, remoteSearchCmd(ctx, rm, prov, state)
+		case "r":
+			state.Status = "refreshing vaults..."
+			state.VaultsLoaded = false
+			return state, remoteLoadVaultsCmd(ctx, prov, state, false)
 		case "m":
 			if !state.EnableWrites {
 				state.Status = "write actions disabled (use --enable-writes)"
@@ -245,11 +252,23 @@ func (remoteModel) Search(ctx context.Context, prov provider.SecretProvider, sta
 	// Environment filtering is currently a no-op until mappings introduce
 	// environment-aware context; we still carry the selected environment so the UI
 	// can include it and future features can apply it.
+	if state.VaultScope == "all" && state.VaultsLoaded {
+		results, err := aggregateSearchUsingCachedVaults(ctx, prov, state.Vaults, state.Query, state.Threshold)
+		if err != nil {
+			state.Status = err.Error()
+			return state, err
+		}
+		state.Results = results
+		state.Status = ""
+		return state, nil
+	}
+
 	results, err := provider.AggregateSearch(ctx, prov, state.VaultScope, state.Query, state.Threshold)
 	if err != nil {
 		state.Status = err.Error()
 		return state, err
 	}
+	sortRemoteKeys(results)
 	state.Results = results
 	state.Status = ""
 	return state, nil

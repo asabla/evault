@@ -37,6 +37,7 @@ type RemoteModeState struct {
 	SelectedVaultIndex     int
 	LastSelectedVaultIndex int
 	Query                  string
+	VaultsLoaded           bool
 	Results                []models.RemoteKey
 	LastResults            []models.RemoteKey
 	LastSearchQuery        string

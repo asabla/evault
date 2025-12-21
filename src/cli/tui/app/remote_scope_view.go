@@ -29,7 +29,9 @@ func vaultNameAt(state RemoteModeState, idx int) string {
 }
 
 func setScopeAll(state RemoteModeState) RemoteModeState {
-	state.LastSelectedVaultIndex = state.SelectedVaultIndex
+	if state.SelectedVaultIndex >= 0 {
+		state.LastSelectedVaultIndex = state.SelectedVaultIndex
+	}
 	state.SelectedVaultIndex = -1
 	state.VaultScope = "all"
 	return state
@@ -46,6 +48,7 @@ func setScopeVaultIndex(state RemoteModeState, idx int) RemoteModeState {
 		idx = len(state.Vaults) - 1
 	}
 	state.SelectedVaultIndex = idx
+	state.LastSelectedVaultIndex = idx
 	state.VaultScope = vaultNameAt(state, idx)
 	return state
 }

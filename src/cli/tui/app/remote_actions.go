@@ -24,6 +24,13 @@ func remoteInitCmd(ctx context.Context, rm remoteModel, prov provider.SecretProv
 	if state.Initialized {
 		return nil
 	}
+	return remoteLoadVaultsCmd(ctx, prov, state, true)
+}
+
+func remoteLoadVaultsCmd(ctx context.Context, prov provider.SecretProvider, state RemoteModeState, allowCached bool) tea.Cmd {
+	if allowCached && state.VaultsLoaded {
+		return func() tea.Msg { return remoteInitMsg{vaults: state.Vaults, err: nil} }
+	}
 	return func() tea.Msg {
 		vaults, err := prov.ListVaults(ctx)
 		return remoteInitMsg{vaults: vaults, err: err}

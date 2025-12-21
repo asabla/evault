@@ -119,6 +119,20 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 				} else {
 					state.Status = "unmapped"
 				}
+			case remoteActionKindPut:
+				if err := putSelectedSecret(ctx, prov, state); err != nil {
+					state.Status = sanitizeStatus(err)
+					state.PendingAction = remotePendingAction{}
+					return state, nil
+				}
+				state.Status = "updated secret"
+			case remoteActionKindDelete:
+				if err := deleteSelectedSecret(ctx, prov, state); err != nil {
+					state.Status = sanitizeStatus(err)
+					state.PendingAction = remotePendingAction{}
+					return state, nil
+				}
+				state.Status = "deleted secret"
 			}
 			state.PendingAction = remotePendingAction{}
 			return state, nil
@@ -163,6 +177,40 @@ func (rm remoteModel) Update(ctx context.Context, prov provider.SecretProvider, 
 
 			state.PendingAction = remotePendingAction{kind: remoteActionKindUnmap, key: selected}
 			state.Confirm = state.Confirm.Open("unmap key", fmt.Sprintf("remove mapping for %s?", configKey))
+			return state, nil
+		case "p":
+			if !state.EnableWrites {
+				state.Status = "write actions disabled (use --enable-writes)"
+				return state, nil
+			}
+			if !canWriteSecrets(prov) {
+				state.Status = "provider does not support write actions"
+				return state, nil
+			}
+			selected, err := selectedRemoteKey(state)
+			if err != nil {
+				state.Status = sanitizeStatus(err)
+				return state, nil
+			}
+			state.PendingAction = remotePendingAction{kind: remoteActionKindPut, key: selected}
+			state.Confirm = state.Confirm.Open("update secret", fmt.Sprintf("set %s/%s from EVAULT_TUI_PUT_VALUE?", selected.VaultName, selected.SecretName))
+			return state, nil
+		case "d":
+			if !state.EnableWrites {
+				state.Status = "write actions disabled (use --enable-writes)"
+				return state, nil
+			}
+			if !canWriteSecrets(prov) {
+				state.Status = "provider does not support write actions"
+				return state, nil
+			}
+			selected, err := selectedRemoteKey(state)
+			if err != nil {
+				state.Status = sanitizeStatus(err)
+				return state, nil
+			}
+			state.PendingAction = remotePendingAction{kind: remoteActionKindDelete, key: selected}
+			state.Confirm = state.Confirm.Open("delete secret", fmt.Sprintf("delete %s/%s?", selected.VaultName, selected.SecretName))
 			return state, nil
 		case "up", "k":
 			if state.SelectedResultIndex > 0 {

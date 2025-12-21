@@ -131,8 +131,8 @@ description: "Task list for feature implementation"
 - [X] T051 [P] [US3] Implement `SecretWriter` for mock provider in `src/core/provider/mock_writer.go` (in-memory only; deterministic)
 - [X] T052 [P] [US3] Implement `SecretWriter` for Azure provider in `src/core/provider/azure_writer.go` (use Key Vault set/delete APIs; respect context)
 - [X] T053 [P] [US3] Implement `SecretWriter` for Vault provider in `src/core/provider/vault_writer.go` (KV v2 put/delete; respect mount version)
-- [ ] T054 [US3] Add TUI write actions (create/update/delete) guarded by `--enable-writes` and confirmation in `src/cli/tui/app/remote_write_actions.go`
-- [ ] T055 [US3] Ensure all write errors are surfaced without corrupting UI state in `src/cli/tui/app/status.go`
+- [X] T054 [US3] Add TUI write actions (create/update/delete) guarded by `--enable-writes` and confirmation in `src/cli/tui/app/remote_write_actions.go`
+- [X] T055 [US3] Ensure all write errors are surfaced without corrupting UI state in `src/cli/tui/app/status.go`
 
 **Checkpoint**: Management actions are safe-by-default and fully testable in mock mode.
 

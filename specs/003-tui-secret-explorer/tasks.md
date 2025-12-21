@@ -145,7 +145,7 @@ description: "Task list for feature implementation"
 - [X] T056 [P] Enforce deterministic sorting in all TUI lists in `src/cli/tui/app/sort.go` (local file list, local key list, remote vault list, remote result list)
 - [X] T057 Add simple caching/refresh strategy for vault listing in `src/cli/tui/app/remote_actions.go` (avoid repeated `ListVaults` calls)
 - [X] T058 Add user-friendly empty-state and setup hints in `src/cli/tui/app/empty_states.go` (no providers/vaults/config files)
-- [ ] T059 [P] Run and align quickstart steps with new `tui` command in `specs/003-tui-secret-explorer/quickstart.md`
+- [X] T059 [P] Run and align quickstart steps with new `tui` command in `specs/003-tui-secret-explorer/quickstart.md`
 - [X] T060 Add CI-friendly non-interactive test hooks for TUI model actions in `src/cli/tui/app/testhooks.go` (only built/used in tests)
 
 ---

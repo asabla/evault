@@ -45,4 +45,11 @@ type RemoteModeState struct {
 	Status                 string
 	Environments           []string
 	SelectedEnvironmentIdx int
+
+	EnableWrites bool
+	MappingsPath string
+	Mappings     map[string]models.SecretMapping
+
+	Confirm       ConfirmModal
+	PendingAction remotePendingAction
 }

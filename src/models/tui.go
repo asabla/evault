@@ -33,10 +33,11 @@ type RemoteKey struct {
 
 // TUIConfig configures the interactive TUI.
 type TUIConfig struct {
-	Mode       string
-	RootDir    string
-	Provider   string
-	VaultScope string
-	Threshold  float64
-	Smoke      bool
+	Mode         string
+	RootDir      string
+	Provider     string
+	VaultScope   string
+	Threshold    float64
+	Smoke        bool
+	EnableWrites bool
 }

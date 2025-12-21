@@ -18,6 +18,9 @@ func Run(ctx context.Context, cfg models.TUIConfig, prov provider.SecretProvider
 			if err := m.TestRunRemoteSearch(ctx); err != nil {
 				return err
 			}
+			if cfg.EnableWrites {
+				_, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'m'}})
+			}
 		}
 		// Print a small, safe summary for CI/E2E.
 		println(m.View())

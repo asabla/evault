@@ -21,6 +21,7 @@ func init() {
 	tuiCmd.Flags().String("vault-scope", "all", "Vault name, or special 'all'")
 	tuiCmd.Flags().Float64("threshold", 0.5, "Suggestion score threshold")
 	tuiCmd.Flags().Bool("smoke", false, "Run non-interactive smoke sanity")
+	tuiCmd.Flags().Bool("enable-writes", false, "Enable write and destructive actions")
 
 	bindAuthFlags(tuiCmd)
 }
@@ -34,6 +35,7 @@ var tuiCmd = &cobra.Command{
 		vaultScope, _ := cmd.Flags().GetString("vault-scope")
 		threshold, _ := cmd.Flags().GetFloat64("threshold")
 		smoke, _ := cmd.Flags().GetBool("smoke")
+		enableWrites, _ := cmd.Flags().GetBool("enable-writes")
 
 		if threshold <= 0 {
 			threshold = 0.5
@@ -57,12 +59,13 @@ var tuiCmd = &cobra.Command{
 		}
 
 		cfg := models.TUIConfig{
-			Mode:       mode,
-			RootDir:    root,
-			Provider:   providerID,
-			VaultScope: vaultScope,
-			Threshold:  threshold,
-			Smoke:      smoke,
+			Mode:         mode,
+			RootDir:      root,
+			Provider:     providerID,
+			VaultScope:   vaultScope,
+			Threshold:    threshold,
+			Smoke:        smoke,
+			EnableWrites: enableWrites,
 		}
 
 		if cfg.Mode == "" {

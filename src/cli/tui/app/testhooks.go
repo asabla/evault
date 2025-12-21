@@ -20,6 +20,10 @@ func TestNewModel(cfg models.TUIConfig, prov provider.SecretProvider) TestModel 
 	return TestModel{inner: m}
 }
 
+func (m TestModel) TestRemoteStatus() string {
+	return m.inner.state.Remote.Status
+}
+
 // Init proxies to the inner model.
 func (m TestModel) Init() func() any {
 	cmd := m.inner.Init()

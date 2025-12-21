@@ -55,7 +55,7 @@ func newModel(ctx context.Context, cfg models.TUIConfig, prov provider.SecretPro
 		state: ViewState{
 			ActiveMode: active,
 			Local:      newLocalState(normalized.RootDir),
-			Remote:     newRemoteState(normalized.Provider, normalized.VaultScope, normalized.Threshold, envs),
+			Remote:     withRemoteDefaults(normalized, newRemoteState(normalized.Provider, normalized.VaultScope, normalized.Threshold, envs)),
 		},
 	}
 	if envErr != nil {
